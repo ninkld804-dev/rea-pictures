@@ -1,0 +1,38 @@
+{
+  "name": "rea-pictures",
+  "version": "1.2.0",
+  "description": "Reverse-engineer pictures, ads, thumbnails and short videos: why they grab attention, why they use their tone, and how to make them better.",
+  "author": {
+    "name": "ninkld804-dev",
+    "url": "https://github.com/ninkld804-dev"
+  },
+  "homepage": "https://github.com/ninkld804-dev/rea-pictures",
+  "repository": "https://github.com/ninkld804-dev/rea-pictures",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "marketing",
+    "ads",
+    "visual-analysis",
+    "reverse-engineering"
+  ],
+  "skills": "./skills/",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "rea-pictures",
+        "shortDescription": "Reverse-engineer why a visual works and how to beat it",
+        "developerName": "ninkld804-dev",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/ninkld804-dev/rea-pictures",
+        "defaultPrompt": [
+          "Why does this ad grab attention, and how can I make it better?",
+          "Tear down this thumbnail and explain its color tone."
+        ],
+        "logo": "./images/icon.png",
+        "composerIcon": "./images/icon.png",
+        "brandColor": "#3A7BD5"
+      }
+    }
+  }
+}

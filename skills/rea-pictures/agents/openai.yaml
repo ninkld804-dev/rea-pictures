@@ -1,0 +1,4 @@
+interface:
+  display_name: "rea-pictures"
+  short_description: "Reverse-engineer why a visual works and how to beat it"
+  default_prompt: "Use $rea-pictures to explain why this visual grabs attention, why it uses this tone, and how to make it better."

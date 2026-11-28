@@ -1,0 +1,20 @@
+{
+  "name": "rea-pictures",
+  "private": true,
+  "description": "Reverse-engineer pictures, ads, thumbnails and short videos: why they grab attention, why they use their tone, and how to make them better.",
+  "license": "MIT",
+  "repository": "github:ninkld804-dev/rea-pictures",
+  "keywords": [
+    "pi-package",
+    "design",
+    "marketing",
+    "ads",
+    "visual-analysis",
+    "reverse-engineering"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  }
+}

@@ -30,8 +30,15 @@ Measurement scripts (all optional) give the lenses hard numbers:
 
 ## Repository layout
 ```
-images/                banner.png (README logo)
-.claude-plugin/        plugin.json + marketplace.json (install as a Claude Code plugin)
+images/                banner.png (README), icon.png (plugin logo)
+.claude-plugin/        Claude Code plugin + marketplace
+.codex-plugin/         Codex plugin (.agents/plugins/marketplace.json is its marketplace)
+.cursor-plugin/        Cursor plugin + marketplace
+.antigravity-plugin/   Antigravity plugin
+gemini-extension.json  Gemini CLI extension
+package.json           pi package
+cursor/agents/         lens subagents for Cursor
+.codex/agents/         lens subagents for Codex (TOML)
 agents/                rea-* lens subagents, rea-video, rea-grader (model tiers set)
 skills/rea-pictures/
 ├── SKILL.md           main instructions
@@ -43,18 +50,62 @@ skills/rea-pictures/
 ```
 
 ## Install
-Claude Code (plugin, includes the agents):
+The skill follows the open [Agent Skills](https://agentskills.io) format, so any tool that reads `SKILL.md` can use it. The repo also ships plugin manifests for the tools below. The lens subagents are optional: without them, the skill spawns general agents with the same briefs.
+
+### Any agent (skills CLI)
+```
+npx skills add ninkld804-dev/rea-pictures --global --agent '*'
+```
+Use `--agent codex`, `cursor`, `antigravity`, `gemini-cli`, `github-copilot`, `windsurf`, `opencode`, `amp`, `cline`, `roo`, `goose` or `kiro-cli` for a single tool. Drop `--global` to install into the current project only.
+
+### Claude Code
 ```
 /plugin marketplace add ninkld804-dev/rea-pictures
 /plugin install rea-pictures@rea-pictures
 ```
+Installs the skill and the `rea-*` lens subagents with their model tiers (Haiku and Sonnet).
 
-Skill only (any Agent Skills client): copy `skills/rea-pictures/` into one of:
-- `~/.claude/skills/` or `.claude/skills/` (Claude Code)
-- `.agents/skills/` (Codex CLI, GitHub Copilot)
-- `.github/skills/` (GitHub Copilot, project level)
+### OpenAI Codex
+```
+codex plugin marketplace add ninkld804-dev/rea-pictures
+```
+Then install rea-pictures from the Plugins Directory. For the lens subagents, copy `.codex/agents/*.toml` into `~/.codex/agents/` or into your project's `.codex/agents/`.
 
-Claude.ai: zip the `skills/rea-pictures/` folder so the zip holds the `rea-pictures` folder with `SKILL.md` inside it, then upload the zip as a custom skill in Claude's settings. Menu names change between releases, so check the Claude Help Center if you can't find the skills page.
+### Cursor
+Add this repo as a plugin marketplace in Cursor and install rea-pictures. The manifest is `.cursor-plugin/plugin.json`, and it loads the subagents from `cursor/agents/` (they inherit your chosen model). Skill only: copy `skills/rea-pictures/` into `.cursor/skills/` or `~/.cursor/skills/`.
+
+### Google Antigravity
+```
+git clone https://github.com/ninkld804-dev/rea-pictures
+agy plugin install ./rea-pictures
+```
+Skill only: copy `skills/rea-pictures/` into `.agents/skills/` (workspace) or `~/.gemini/config/skills/` (global).
+
+### Gemini CLI
+```
+gemini extensions install https://github.com/ninkld804-dev/rea-pictures
+```
+Gemini support for extension subagents is a preview feature; the skill works without them.
+
+### pi
+```
+pi install git:github.com/ninkld804-dev/rea-pictures
+```
+
+### Manual copy
+Copy `skills/rea-pictures/` into the tool's skills folder:
+
+| Tool | Project | User |
+|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex, Amp, Goose, Roo | `.agents/skills/` | `~/.agents/skills/` |
+| GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` |
+| OpenCode | `.opencode/skills/` | `~/.config/opencode/skills/` |
+| Kiro | `.kiro/skills/` | `~/.kiro/skills/` |
+| Cline | `.cline/skills/` | `~/.cline/skills/` |
+
+### Claude.ai
+Zip the `skills/rea-pictures/` folder so the zip holds the `rea-pictures` folder with `SKILL.md` inside it, then upload the zip as a custom skill in Claude's settings. Menu names change between releases, so check the Claude Help Center if you can't find the skills page.
 
 ## Usage
 Attach an image and ask, for example: "Why does this ad work, why this color tone, and how can I make it better?" Questions can be in any language; the answer comes back in the language you asked in.

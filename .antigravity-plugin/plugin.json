@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "rea-pictures",
+  "displayName": "rea-pictures",
+  "version": "1.2.0",
+  "description": "Reverse-engineers ads, thumbnails and short videos with parallel lenses to explain why they grab attention and how to make them better.",
+  "logo": "images/icon.png",
+  "suggestedPrompts": [
+    "Why does this ad grab attention, and how can I make it better?",
+    "Tear down this thumbnail and explain its color tone.",
+    "Compare these two creatives and give me the reusable formula."
+  ],
+  "author": {
+    "name": "ninkld804-dev",
+    "url": "https://github.com/ninkld804-dev"
+  },
+  "homepage": "https://github.com/ninkld804-dev/rea-pictures",
+  "repository": "https://github.com/ninkld804-dev/rea-pictures",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "marketing",
+    "ads",
+    "visual-analysis",
+    "reverse-engineering"
+  ]
+}

@@ -1,9 +1,19 @@
 {
   "name": "rea-pictures",
   "version": "1.2.0",
-  "description": "Reverse-engineer pictures and ads with parallel lens agents: why they attract attention, why they use their tone, and how to make them better.",
-  "author": { "name": "ninkld804-dev" },
+  "description": "Reverse-engineer pictures, ads, thumbnails and short videos: why they grab attention, why they use their tone, and how to make them better.",
+  "author": {
+    "name": "ninkld804-dev",
+    "url": "https://github.com/ninkld804-dev"
+  },
   "repository": "https://github.com/ninkld804-dev/rea-pictures",
   "license": "MIT",
-  "keywords": ["design", "marketing", "ads", "visual-analysis", "reverse-engineering"]
+  "keywords": [
+    "design",
+    "marketing",
+    "ads",
+    "visual-analysis",
+    "reverse-engineering"
+  ],
+  "homepage": "https://github.com/ninkld804-dev/rea-pictures"
 }
