@@ -1,6 +1,6 @@
 # rea-pictures
 
-![rea-pictures: pixel-art eye logo on a blue background](images/banner.png)
+![rea-pictures: pixel-art eye logo over a pale sky with clouds and pyramids](images/banner.png)
 
 An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, an optional market scan, and one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image.
 
