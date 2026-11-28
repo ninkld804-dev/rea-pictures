@@ -39,18 +39,18 @@ python scripts/video_frames.py VIDEO --out frames/           # hook frames 0-3 s
 Platform names and current specs: [references/platform-specs.md](references/platform-specs.md). Dependencies: `scripts/requirements.txt`.
 
 ## 3. Fan out the lenses (Full mode)
-Spawn them in one turn, in parallel. Always set `model` explicitly. If the plugin's agents (`agents/rea-*.md`) are installed, call them by name; otherwise spawn a general agent with the same model and brief.
+Spawn them in one turn, in parallel. Tiers are vendor-neutral: small = fastest and cheapest, medium = balanced, large = strongest reasoning. Map each to a model your tool offers (for example Claude Haiku, Sonnet and Opus; OpenAI mini, main and Pro models; Gemini Flash-Lite, Flash and Pro). Where your tool lets you choose a model per subagent, set it explicitly, because an unset subagent usually inherits the coordinator's expensive model. If it can't, every lens uses the main model. If the plugin's agents (`agents/rea-*.md`) are installed, call them by name; otherwise spawn a general agent with the same tier and brief.
 
-| Lens | Agent | Model |
+| Lens | Agent | Tier |
 |---|---|---|
-| A. Inventory | `rea-inventory` | haiku |
-| B. Attention & composition | `rea-attention` | sonnet |
-| C. Color & tone | `rea-tone` | sonnet |
-| D. Copy & message | `rea-copy` | sonnet |
-| E. Psychology, audience & brand | `rea-psychology` | sonnet |
-| F. Weakness & improvement | `rea-improve` | sonnet |
-| G. Market scan (optional) | general + web | haiku |
-| H. Video hook & pacing | `rea-video` | sonnet |
+| A. Inventory | `rea-inventory` | small |
+| B. Attention & composition | `rea-attention` | medium |
+| C. Color & tone | `rea-tone` | medium |
+| D. Copy & message | `rea-copy` | medium |
+| E. Psychology, audience & brand | `rea-psychology` | medium |
+| F. Weakness & improvement | `rea-improve` | medium |
+| G. Market scan (optional) | general + web | small |
+| H. Video hook & pacing | `rea-video` | medium |
 
 Checklists for each lens: [references/lenses.md](references/lenses.md). Paste the lens's section into its brief. Supporting references:
 - [references/scoring-rubric.md](references/scoring-rubric.md): evidence tags, anchored scroll-stop score, ABCD, brand fluency
@@ -71,7 +71,7 @@ Output: bullets, max 250 words, end with 'Confidence: high/med/low'.
 ## 4. Check (coordinator)
 - Read only the capped reports. Claims in B-H must match the inventory (A) and the measured facts; drop any claim about something A did not see or that a measurement contradicts.
 - Keep disagreements and say which signal drives each reading.
-- A thin or low-confidence report goes back one tier up (haiku, then sonnet, then opus). Don't redo it yourself.
+- A thin or low-confidence report goes back one tier up (small, then medium, then large). Don't redo it yourself.
 - Any "why" claim without an evidence tag gets a tag or gets removed. Blog-level CTR numbers are always [H].
 - An [R] tag must name its source on the same line (authors and year, a DOI, an arXiv id or a URL); without one, downgrade it to [H]. An [O] claim about color, text, contrast or area must quote the script output it comes from when that script ran, because vision models misread embedded text and colors.
 - Before sending, run `python evals/check_report.py REPORT.md` on the draft if Python is available, and fix whatever it flags.

@@ -5,16 +5,28 @@
 An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, an optional market scan, and one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image. It works for any country, market and language: it asks for the target market, checks current local rules instead of hardcoding any one country's laws, and answers in the language you ask in.
 
 ## How it works
-| Lens | Model | Answers |
+| Lens | Model tier | Answers |
 |---|---|---|
-| A. Inventory | Haiku | What is in the picture (objective list) |
-| B. Attention | Sonnet | Where the eye lands first and why |
-| C. Tone | Sonnet | Why this palette and mood for this audience |
-| D. Copy | Sonnet | Hook, CTA, persuasion levers |
-| E. Psychology | Sonnet | Desire, emotion, identity, trust |
-| F. Improve | Sonnet | Weak spots and concrete fixes (after a compliance check) |
-| G. Market scan (optional) | Haiku + web search | Shared pattern across 3 to 5 competitor visuals |
-| H. Video | Sonnet | Hook in the first 3 seconds, branding, pacing, sound-off test |
+| A. Inventory | Small | What is in the picture (objective list) |
+| B. Attention | Medium | Where the eye lands first and why |
+| C. Tone | Medium | Why this palette and mood for this audience |
+| D. Copy | Medium | Hook, CTA, persuasion levers |
+| E. Psychology | Medium | Desire, emotion, identity, trust |
+| F. Improve | Medium | Weak spots and concrete fixes (after a compliance check) |
+| G. Market scan (optional) | Small + web search | Shared pattern across 3 to 5 competitor visuals |
+| H. Video | Medium | Hook in the first 3 seconds, branding, pacing, sound-off test |
+
+### Model tiers
+
+The skill names tiers, not vendors, so it runs on whatever models your tool offers. Use the cheapest tier that does the job well:
+
+| Tier | Use it for | Example families (check your provider's current lineup) |
+|---|---|---|
+| Small (fast, cheap) | Listing what is in an image, reading script output, simple lookups | Claude Haiku, OpenAI mini models, Gemini Flash-Lite or Flash, small open-weight models such as gpt-oss-20b |
+| Medium (balanced) | The analysis lenses, drafting, review | Claude Sonnet, OpenAI's main GPT models, Gemini Flash or Pro, large open-weight models such as gpt-oss-120b |
+| Large (strongest reasoning) | The coordinator: checking reports against each other and writing the final teardown; a lens that came back weak | Claude Opus, OpenAI's top reasoning or Pro models, Gemini Pro |
+
+If your tool cannot pick a model per subagent, every lens uses the main model (Cursor calls this `inherit`), and the skill still works. Quick mode uses no subagents at all.
 
 Quick mode does one pass without subagents. Full mode runs the lenses in parallel, and video mode adds lens H. The main model checks every report against the inventory and the measured facts. It then writes the teardown with a scroll-stop score and an ABCD check, and every claim carries an evidence tag: [R] research, [P] platform guidance, [H] heuristic, [O] observed.
 
@@ -63,7 +75,7 @@ Use `--agent codex`, `cursor`, `antigravity`, `gemini-cli`, `github-copilot`, `w
 /plugin marketplace add ninkld804-dev/rea-pictures
 /plugin install rea-pictures@rea-pictures
 ```
-Installs the skill and the `rea-*` lens subagents with their model tiers (Haiku and Sonnet).
+Installs the skill and the `rea-*` lens subagents. Claude Code agent files need a concrete model, so they use `haiku` for the small tier and `sonnet` for the medium tier; edit the `model:` line to change it.
 
 ### OpenAI Codex
 ```
