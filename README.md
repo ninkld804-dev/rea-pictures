@@ -131,7 +131,7 @@ python skills/rea-pictures/scripts/safe_zone_check.py my-ad.png --platform meta-
 
 ## Testing
 
-Last run: 2026-11-28, version 1.3.0, on Linux with Tesseract OCR. GitHub Actions runs the same checks on every push and pull request (`.github/workflows/rea-checks.yml`).
+Last run: 2026-11-28, version 1.3.0, on Linux, once with Tesseract OCR and once with EasyOCR 1.7.2. GitHub Actions runs the same checks on every push and pull request (`.github/workflows/rea-checks.yml`).
 
 ### What is tested and the results
 
@@ -148,7 +148,9 @@ The scripts run on 21 synthetic images and one video in `skills/rea-pictures/eva
 | Saliency (`saliency.py`) | One high-contrast object on a flat background | Top hotspot within 10% of image size from the object | 1/1 (2.1% off) |
 | Video cut (`video_frames.py`) | 5-second video with one cut at 2.4 s | Cut found within 0.3 s | 1/1 (found at 2.4 s) |
 
-Total: 40 of 40 checks pass.
+Total with Tesseract: 40 of 40 checks pass.
+
+With EasyOCR: 39 pass and 1 warning. OCR errors are 0% to 10.5% per case (English+Japanese is the highest). The warning is English+Thai: EasyOCR read every letter right but returned "FLASH SALE" as "flash sale", because its Thai model has no uppercase Latin letters. `ocr_text.py` now flags this (`latin_case_unreliable`) so the analysis checks capitalization by eye.
 
 `lint_skill.py` checks the package itself: frontmatter, length limits, links, scripts, eval files, agents, manifests, and no non-Latin text outside the fixtures. It passes 27 of 27. `check_report.py` checks a written teardown. Every "why" line must carry an evidence tag, every [R] tag must cite its source, and the score must be 0 to 5. The example report passes it.
 
@@ -156,13 +158,13 @@ Total: 40 of 40 checks pass.
 
 - `thumb_sim.py` read the contrast of small text about 13% too low (6.0 instead of 7.0). It averaged each color cluster, and the blurred pixels at letter edges pulled the text and background colors toward each other. It now takes the background's median color and the text pixels farthest from it. The error on the fixtures went from 13% to 0%.
 - `ocr_text.py` passed the code `zh` to EasyOCR, which expects `ch_sim` for simplified Chinese. It now maps the code.
+- `ocr_text.py` overstated the text-area ratio with EasyOCR (44% instead of 25%). EasyOCR returns padded line boxes that include the gaps between words, while Tesseract returns word boxes. The script now trims every box to the actual ink and splits it at word gaps, so both engines agree (27% with EasyOCR, 24% with Tesseract, against a true 25%).
 
 ### Not tested yet
 
 - Real ads. Synthetic images are cleaner than real creatives, so OCR and contrast errors on real ads will be higher. Add owned or licensed ads with ground truth as described in `skills/rea-pictures/evals/README.md`.
 - The skill's written analysis. `evals/evals.json` holds 10 behavior cases and `evals/trigger-queries.json` holds 20 trigger queries, but none has been run with and without the skill yet. One case needs a Japanese poster image that is not in the repo.
 - Whether 6 parallel lenses analyze more accurately than one strong single pass. The lenses are used for coverage and speed. Research on multi-agent debate (Smit et al. 2024, arXiv:2311.17371) found that more agents do not reliably improve accuracy, so this needs its own test.
-- EasyOCR. The tests above used Tesseract only.
 
 ## License
 MIT

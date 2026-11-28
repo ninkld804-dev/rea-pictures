@@ -83,6 +83,41 @@ def run_tesseract(img, langs):
     return boxes
 
 
+def ink_boxes(gray, x0, y0, x1, y1, ink_delta=40.0, gap_frac=0.25):
+    """Split an OCR box into tight word boxes around the actual ink.
+
+    Engines differ: Tesseract returns word boxes, EasyOCR returns padded line
+    boxes that include the gaps between words, which inflated text_area_ratio
+    (0.44 vs a true 0.25 on the fixtures). Background = median of the box
+    border; ink = pixels that differ from it by more than ink_delta; a run of
+    empty columns wider than gap_frac * box height splits words. Falls back to
+    the original box when no ink is found.
+    """
+    crop = gray[y0:y1, x0:x1]
+    h, w = crop.shape
+    if h < 3 or w < 3:
+        return [(x0, y0, x1, y1)]
+    border = np.concatenate([crop[0], crop[-1], crop[:, 0], crop[:, -1]])
+    ink = np.abs(crop - np.median(border)) > ink_delta
+    cols = ink.any(axis=0)
+    if not cols.any():
+        return [(x0, y0, x1, y1)]
+    gap = max(2, int(gap_frac * h))
+    out, start, empty = [], None, 0
+    for i, c in enumerate(list(cols) + [False] * (gap + 1)):
+        if c:
+            if start is None:
+                start = i
+            empty, last = 0, i
+        elif start is not None:
+            empty += 1
+            if empty > gap:
+                rows = np.where(ink[:, start:last + 1].any(axis=1))[0]
+                out.append((x0 + start, y0 + rows[0], x0 + last + 1, y0 + rows[-1] + 1))
+                start = None
+    return out or [(x0, y0, x1, y1)]
+
+
 def analyze(path, langs):
     try:
         img = Image.open(path).convert("RGB")
@@ -100,6 +135,7 @@ def analyze(path, langs):
     if raw is None:
         _no_engine()
 
+    gray = np.asarray(img.convert("L"), dtype=float)
     mask = np.zeros((H, W), dtype=bool)
     boxes = []
     low = 0
@@ -108,7 +144,8 @@ def analyze(path, langs):
         x1, y1 = min(W, int(round(bb[2]))), min(H, int(round(bb[3])))
         if x1 <= x0 or y1 <= y0:
             continue
-        mask[y0:y1, x0:x1] = True
+        for wx0, wy0, wx1, wy1 in ink_boxes(gray, x0, y0, x1, y1):
+            mask[wy0:wy1, wx0:wx1] = True
         hp = y1 - y0
         unreadable = conf < CONF_MIN
         low += unreadable
@@ -128,6 +165,9 @@ def analyze(path, langs):
         "low_confidence_count": low,
         "flags": [],
     }
+    if engine == "easyocr" and "th" in [l.lower() for l in langs] and len(langs) > 1:
+        summary["flags"].append("latin_case_unreliable")
+        summary["case_note"] = "EasyOCR's Thai model returns Latin letters in lowercase; check capitalization by eye"
     if ratio > HEAVY_RATIO:
         summary["flags"].append("heavy_text")
         summary["note"] = "Meta: images with less than 20% text perform better"
