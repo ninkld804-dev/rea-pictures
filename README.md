@@ -1,6 +1,6 @@
 # rea-pictures
 
-An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, plus one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image.
+An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, an optional market scan, and one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image.
 
 ## How it works
 | Lens | Model | Answers |
@@ -11,6 +11,7 @@ An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, t
 | D. Copy | Sonnet | Hook, CTA, persuasion levers |
 | E. Psychology | Sonnet | Desire, emotion, identity, trust |
 | F. Improve | Sonnet | Weak spots and concrete fixes (after a compliance check) |
+| G. Market scan (optional) | Haiku + web search | Shared pattern across 3 to 5 competitor visuals |
 | H. Video | Sonnet | Hook in the first 3 seconds, branding, pacing, sound-off test |
 
 Quick mode does one pass without subagents. Full mode runs the lenses in parallel, and video mode adds lens H. The main model checks every report against the inventory and the measured facts. It then writes the teardown with a scroll-stop score and an ABCD check, and every claim carries an evidence tag: [R] research, [P] platform guidance, [H] heuristic, [O] observed.
@@ -50,12 +51,12 @@ Skill only (any Agent Skills client): copy `skills/rea-pictures/` into one of:
 - `.agents/skills/` (Codex CLI, GitHub Copilot)
 - `.github/skills/` (GitHub Copilot, project level)
 
-Claude.ai: zip the `skills/rea-pictures/` folder and upload it under Settings → Capabilities → Skills.
+Claude.ai: zip the `skills/rea-pictures/` folder so the zip holds the `rea-pictures` folder with `SKILL.md` inside it, then upload the zip as a custom skill in Claude's settings. Menu names change between releases, so check the Claude Help Center if you can't find the skills page.
 
 ## Usage
 Attach an image and ask, for example: "Why does this ad work, why this color tone, and how can I make it better?" Questions can be in any language; the answer comes back in the language you asked in.
 
-Scripts on their own:
+To run the scripts on their own, start from the repo root. `requirements.txt` installs only Pillow and numpy. OCR also needs EasyOCR (`pip install easyocr`) or Tesseract with Thai data (`apt install tesseract-ocr tesseract-ocr-tha` plus `pip install pytesseract`). `saliency.py` needs `opencv-contrib-python`, and `video_frames.py` needs ffmpeg.
 ```
 pip install -r skills/rea-pictures/scripts/requirements.txt
 python skills/rea-pictures/scripts/ocr_text.py my-ad.png --out ocr.json
