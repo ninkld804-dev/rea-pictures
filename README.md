@@ -1,5 +1,7 @@
 # rea-pictures
 
+![rea-pictures: pixel-art eye logo on a blue background](images/banner.png)
+
 An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, an optional market scan, and one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image.
 
 ## How it works
@@ -28,6 +30,7 @@ Measurement scripts (all optional) give the lenses hard numbers:
 
 ## Repository layout
 ```
+images/                banner.png (README logo)
 .claude-plugin/        plugin.json + marketplace.json (install as a Claude Code plugin)
 agents/                rea-* lens subagents, rea-video, rea-grader (model tiers set)
 skills/rea-pictures/
