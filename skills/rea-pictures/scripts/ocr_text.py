@@ -205,8 +205,9 @@ def main():
     print(f"Engine {s['engine']}  size {r['size']}  boxes {len(r['boxes'])}  words {s['word_count']}")
     print(f"Text area {s['text_area_ratio'] * 100:.1f}%  smallest text {s['smallest_text_height_pct']}% of height  "
           f"low-confidence {s['low_confidence_count']}")
+    notes = {"heavy_text": s.get("note", ""), "latin_case_unreliable": s.get("case_note", "")}
     for f in s["flags"]:
-        print(f"FLAG {f}: {s['note']}")
+        print(f"FLAG {f}: {notes.get(f, '')}")
     for b in r["boxes"]:
         print(f"  [{b['confidence']:.2f}] {b['text']}  {b['bbox']}  h={b['height_px']}px ({b['height_pct']}%)")
     if a.out:

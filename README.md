@@ -131,7 +131,7 @@ python skills/rea-pictures/scripts/safe_zone_check.py my-ad.png --platform meta-
 
 ## Testing
 
-Last run: 2026-11-28, version 1.3.1, on Linux, once with Tesseract OCR and once with EasyOCR 1.7.2. GitHub Actions runs the same checks on every push and pull request (`.github/workflows/rea-checks.yml`).
+Last run: 2026-11-28, version 1.3.2, on Linux, once with Tesseract OCR and once with EasyOCR 1.7.2. GitHub Actions runs the same checks on every push and pull request (`.github/workflows/rea-checks.yml`).
 
 ### What is tested and the results
 
@@ -162,7 +162,7 @@ With EasyOCR: 39 pass and 1 warning. OCR errors are 0% to 10.5% per case (Englis
 
 ### Real images (2026-11-28)
 
-The owner supplied 8 real images (YouTube thumbnails, a supplement post, a marketplace listing, a Reels mockup, a Japanese exhibition poster) and one 59-second talking-head video. They are third-party works, so they stay out of the repo (`evals/files/local/` is ignored by git).
+The owner supplied 8 real images (YouTube thumbnails, a supplement post, a marketplace listing, a Reels mockup, a Japanese exhibition poster), one 59-second talking-head video, and 4 phone screenshots of sponsored posts in a Facebook feed and in Facebook Reels, with Thai text. They are third-party works, so they stay out of the repo (`evals/files/local/` is ignored by git).
 
 **OCR against a hand transcription of 4 images (25 text lines):**
 
@@ -170,6 +170,8 @@ The owner supplied 8 real images (YouTube thumbnails, a supplement post, a marke
 |---|---|---|
 | EasyOCR | 22/25 | a duration badge, "100M views" (read as "1OOM"), and "HOKUSAI" (its O is a red circle) |
 | Tesseract | 14/25 | "DAY #97" (bold outlined text), 5 of 8 supplement lines, and "HOKUSAI" |
+
+On 2 Thai Facebook ads (18 lines in Thai and English), EasyOCR found 15 and Tesseract 11. Both missed the large stylized Thai headline of one ad.
 
 Real ads are much harder than the synthetic fixtures, and Tesseract is not reliable on them. SKILL.md now tells the model to treat OCR as a helper, check it by eye, and fix 0/O mix-ups.
 
@@ -200,13 +202,17 @@ The result is one win each, so the six lenses did not prove more accurate than o
 - Lens agents used the tags inconsistently: two tagged script measurements as [R] (research), and one invented its own meanings. The lens brief now defines all four tags, and a script measurement is always [O].
 - Agents ran the report checker after finishing instead of before sending. It is now the explicit last step of the report section.
 - Screenshots with platform UI and phone mockups skewed palette, saliency and safe-zone results. Intake now says to crop to the creative first, and to run the safe-zone check only on full-frame 9:16 files.
+- `safe_zone_check.py` placed the danger zones on the whole phone screenshot, including the status bar and the comment bar, so the zones landed in the wrong place. It now takes `--frame x0,y0,x1,y1` for the video area and ignores text outside it. On a full-screen Reels ad, it then flagged exactly what the screenshot shows hidden: a price and a "17% OFF" badge under the caption, and the cart buttons under the right-hand button rail. App text inside the frame (like counts, the caption) still gets flagged, so SKILL.md says to separate it by eye.
+- `ocr_text.py` crashed when printing the letter-case warning. Fixed.
+- `check_report.py` rejected tags written as `[O: script name]`, and a citation written inside `[R: ...]` was not found. Both fixed.
+- A final run of version 1.3.2 on two of the screenshots followed every step: it cropped to the creative, used `--frame`, and ran the report check before sending. Both reports passed.
 - In one Full-mode run, a small-tier lens agent created an unneeded scheduled reminder. It fired once and did nothing. Lens agents only need file-reading tools; give them nothing more where your tool allows it.
 
 ### Not tested yet
 
 - Full mode on video (lens H), and lens G (market scan).
 - Judges from a different model family, and a larger, independently written set of eval cases.
-- Behavior on real 9:16 ad files; the only vertical sample was a mockup.
+- Behavior on clean 9:16 ad exports. The vertical samples so far are a mockup and a phone screenshot.
 
 ## License
 MIT

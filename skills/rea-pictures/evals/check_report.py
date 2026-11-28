@@ -34,14 +34,15 @@ WHY = (2, 3)
 QUICK = {1, 2, 3, 6, 7}  # sections Quick mode must output (SKILL.md section 1)
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 BULLET = re.compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$")
-TAG = re.compile(r"\[(?:R|P|H|O)\]")
+TAG = re.compile(r"\[(?:R|P|H|O)(?:[:,][^\]]*)?\]")  # [O] or [O: script name]
+R_TAG = re.compile(r"\[R(?:[:,][^\]]*)?\]")
 CITE_AUTHOR_YEAR = re.compile(
     r"[A-Z][A-Za-z'’\-]+(?:\s+(?:et al\.?|(?:&|and)\s+[A-Z][A-Za-z'’\-]+))?,?\s*\(?(?:19|20)\d{2}[a-z]?\)?")
 SCORE_LINE = re.compile(r"scroll[\s-]*stop", re.IGNORECASE)
 
 
 def has_citation(line):
-    clean = TAG.sub("", line)
+    clean = re.sub(r"\[(?:R|P|H|O)\b[:,]?", " ", line)  # drop tag markers, keep any citation inside a tag
     return bool(re.search(r"https?://\S+", clean) or re.search(r"\b10\.\d{4,9}/\S+", clean)
                 or re.search(r"arxiv[:\s]*\d{4}\.\d{4,5}", clean, re.IGNORECASE)
                 or CITE_AUTHOR_YEAR.search(clean))
@@ -117,7 +118,7 @@ def check(text, mode="full"):
     # Every [R] needs a citation on the same line.
     for i, ln in enumerate(lines):
         is_legend = all(t in ln for t in ("[R]", "[P]", "[H]", "[O]"))  # the tag key line
-        if "[R]" in ln and not is_legend and not has_citation(ln):
+        if R_TAG.search(ln) and not is_legend and not has_citation(ln):
             errors.append(f"line {i + 1}: [R] without a citation (authors and year, DOI, arXiv id or URL) "
                           f"on the same line: {ln.strip()[:70]}")
 

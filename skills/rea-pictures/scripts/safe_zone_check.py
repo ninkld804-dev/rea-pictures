@@ -91,6 +91,8 @@ def main():
     p.add_argument("--boxes", help="JSON from ocr_text.py --out")
     p.add_argument("--overlay", help="save image with danger zones (PNG)")
     p.add_argument("--list", action="store_true", help="list platforms and notes")
+    p.add_argument("--frame", help="x0,y0,x1,y1 of the video frame inside a phone screenshot; zones are "
+                   "placed on this frame and boxes outside it (status bar, comment bar) are ignored")
     a = p.parse_args()
     if a.list:
         print_list()
@@ -107,13 +109,28 @@ def main():
     except Exception as e:
         sys.exit(f"ERROR: cannot open image {a.image}: {e}")
     W, H = img.size
+    fx0, fy0, fx1, fy1 = 0, 0, W, H
+    if a.frame:
+        try:
+            fx0, fy0, fx1, fy1 = (int(v) for v in a.frame.split(","))
+            assert 0 <= fx0 < fx1 <= W and 0 <= fy0 < fy1 <= H
+        except Exception:
+            sys.exit(f"ERROR: --frame must be x0,y0,x1,y1 inside the {W}x{H} image")
+    FW, FH = fx1 - fx0, fy1 - fy0
 
-    print(f"Platform {a.platform} [{plat['source']}]  image {W}x{H}")
-    if abs((W / H) / (9 / 16) - 1) > 0.03:
-        print(f"WARNING: aspect ratio {W / H:.3f} differs from 9:16 (0.5625) by more than 3%; zones may not match.")
+    print(f"Platform {a.platform} [{plat['source']}]  image {W}x{H}"
+          + (f"  frame {fx0},{fy0},{fx1},{fy1} ({FW}x{FH})" if a.frame else ""))
+    if abs((FW / FH) / (9 / 16) - 1) > 0.03:
+        print(f"WARNING: aspect ratio {FW / FH:.3f} differs from 9:16 (0.5625) by more than 3%; zones may not match."
+              + ("" if a.frame else " If this is a phone screenshot, pass --frame with the video area."))
 
-    zones = zones_px(plat, W, H)
+    zones = {n: [z[0] + fx0, z[1] + fy0, z[2] + fx0, z[3] + fy0] for n, z in zones_px(plat, FW, FH).items()}
     boxes = load_boxes(a.boxes) if a.boxes else []
+    if a.frame:
+        inside = [b for b in boxes if overlap_area(b["bbox"], [fx0, fy0, fx1, fy1]) > 0]
+        if len(inside) < len(boxes):
+            print(f"Ignored {len(boxes) - len(inside)} text boxes outside the frame (app UI)")
+        boxes = inside
     hits = []
     for b in boxes:
         bb = b["bbox"]

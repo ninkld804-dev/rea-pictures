@@ -5,7 +5,7 @@ license: MIT
 compatibility: Full mode needs a subagent tool (Claude Code Agent/Task). Scripts need Python 3.10+, Pillow and numpy; OCR needs easyocr or tesseract with the language packs you need; saliency needs opencv-contrib-python; video needs ffmpeg. Every script is optional.
 metadata:
   author: ninkld804-dev
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # rea-pictures: reverse-engineer pictures
@@ -18,7 +18,7 @@ All instructions, worker briefs and worker reports are in English. Only the fina
 1. Get the input: image(s), video, or URL (fetch it first). If there is no visual at all, ask for one; never analyze an imagined picture.
 2. Context, one line each, ask only what is missing and matters: platform/placement, target market(s) and language(s), audience, goal (click, buy, follow, recall), the user's own product if adapting.
 3. Several visuals = comparison: what they share is the pattern that works.
-4. Screenshots and mockups: if the visual shows platform UI (a feed card, title bar, buttons) or a device mockup, crop to the creative itself before running the scripts, or say which measurements the UI skews. Palette, saliency and contrast on an uncropped screenshot partly measure the platform, not the ad. Run `safe_zone_check.py` only on a full-frame 9:16 creative.
+4. Screenshots and mockups: if the visual shows platform UI (a feed card, title bar, buttons) or a device mockup, crop to the creative itself before running the scripts, or say which measurements the UI skews. Palette, saliency and contrast on an uncropped screenshot partly measure the platform, not the ad. Run `safe_zone_check.py` on a full-frame 9:16 creative; for a phone screenshot of a vertical ad, pass `--frame x0,y0,x1,y1` with the video area (exclude the status bar, comment bar and system navigation). A screenshot already shows the real app UI, so also report by eye [O] which ad elements the visible buttons and caption actually cover, and keep app text (likes, caption, comment box) separate from the ad's own text.
 
 ## 1. Choose a mode
 - Quick (default for one image with a casual question): run the scripts, then do one pass yourself using the lens checklists as a guide. No subagents. Output sections 1, 2, 3, 6 and 7 of section 5 below (verdict, attention, tone, weak spots, make it better), plus 4 and 5 when the user asks about copy or scores.
