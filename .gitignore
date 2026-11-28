@@ -1,0 +1,8 @@
+.env
+*.key
+__pycache__/
+.DS_Store
+evals/files/*.png
+evals/files/*.jpg
+skills/*/evals/files/*.png
+skills/*/evals/files/*.jpg

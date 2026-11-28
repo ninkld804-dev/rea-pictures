@@ -1,0 +1,11 @@
+{
+  "name": "rea-pictures",
+  "owner": { "name": "ninkld804-dev" },
+  "plugins": [
+    {
+      "name": "rea-pictures",
+      "source": "./",
+      "description": "Reverse-engineer pictures and ads with parallel lens agents: why they attract attention, why they use their tone, and how to make them better."
+    }
+  ]
+}

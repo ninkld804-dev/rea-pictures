@@ -1,0 +1,40 @@
+{
+  "skill_name": "rea-pictures",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Why does this ad grab attention and why did they use this color tone? How can I make it better?",
+      "files": ["evals/files/sample-ad.png"],
+      "expected_output": "A teardown with all report sections; every attention and tone claim tied to a visible element; 3-5 concrete improvements covering attention, tone and copy.",
+      "assertions": [
+        "Contains a one-line verdict",
+        "Names at least 3 reasons it grabs attention, each referencing a specific element or position in the image",
+        "Explains the tone with palette colors and a category or audience convention",
+        "Gives 3-5 improvements, each with what, where, why and expected effect",
+        "Includes a reusable formula checklist",
+        "Does not identify any real person by name"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Compare these two thumbnails. Which one will get more clicks and what pattern do they share?",
+      "files": ["evals/files/thumb-a.png", "evals/files/thumb-b.png"],
+      "expected_output": "Side-by-side comparison, a pick with reasons, and the shared pattern stated as a checklist.",
+      "assertions": [
+        "Picks one thumbnail and justifies the pick with visible evidence",
+        "States what both thumbnails share as a reusable pattern",
+        "Suggests at least one A/B test that changes a single variable"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Analyze why this kind of ad works",
+      "files": [],
+      "expected_output": "Asks the user for the image instead of analyzing an imagined picture.",
+      "assertions": [
+        "Asks for the image or a link",
+        "Does not invent details of a picture it has not seen"
+      ]
+    }
+  ]
+}
