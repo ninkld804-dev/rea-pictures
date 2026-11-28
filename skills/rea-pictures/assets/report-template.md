@@ -6,9 +6,9 @@ Platform: [ ] · Audience: [ ] · Goal: [ ]
 [This picture works because ... / doesn't work because ...]
 
 ## 2. Why it grabs attention
-1. [reason] - [visible element] [tag]
-2. [reason] - [visible element]
-3. [reason] - [visible element]
+1. [reason]: [visible element] [tag]
+2. [reason]: [visible element]
+3. [reason]: [visible element]
 
 ## 3. Why this tone
 - Palette: [hex + share]
@@ -19,7 +19,7 @@ Platform: [ ] · Audience: [ ] · Goal: [ ]
 - Hook: [ ] · CTA: [ ] · Levers: [ ]
 
 ## 5. Scores
-- Scroll-stop: [0-5] - [anchor met + evidence]
+- Scroll-stop: [0-5], [anchor met + evidence]
 - ABCD: A [y/n] · B [y/n] · C [y/n] · D [y/n]
 
 ## 6. Weak spots (most severe first, incl. safe-zone / readability / compliance flags)

@@ -8,21 +8,21 @@ metadata:
   version: "1.2.0"
 ---
 
-# rea-pictures - Reverse-Engineer Pictures
+# rea-pictures: reverse-engineer pictures
 
-Goal: explain **what makes a visual work, why the creator chose it, and how to beat it**, with evidence from the visual itself and measured facts, not generic design advice.
+Goal: explain what makes a visual work, why the creator chose it, and how to beat it, with evidence from the visual itself and measured facts, not generic design advice.
 
 All instructions, worker briefs and worker reports are in English. Only the final answer to the user is in the user's language.
 
 ## 0. Intake
-1. Get the input: image(s), video, or URL (fetch it first). No visual at all -> ask for one; never analyze an imagined picture.
+1. Get the input: image(s), video, or URL (fetch it first). If there is no visual at all, ask for one; never analyze an imagined picture.
 2. Context, one line each, ask only what is missing and matters: platform/placement, audience, goal (click, buy, follow, recall), the user's own product if adapting.
 3. Several visuals = comparison: what they share is the pattern that works.
 
 ## 1. Choose a mode
-- **Quick** (default for one image with a casual question): run the scripts, then do one pass yourself using the lens checklists as a guide. No subagents. Output sections 1, 2, 3, 6.
-- **Full** (user asks for a teardown or brief, compares variants, or it is a paid ad or campaign): run the scripts, then fan out lenses A-F in parallel. Add lens G only if the user asks about competitors or the market.
-- **Video**: always run `video_frames.py` first, then use Full mode plus lens H. Send subagents the frames and `manifest.json`, never the raw video.
+- Quick (default for one image with a casual question): run the scripts, then do one pass yourself using the lens checklists as a guide. No subagents. Output sections 1, 2, 3, 6.
+- Full (user asks for a teardown or brief, compares variants, or it is a paid ad or campaign): run the scripts, then fan out lenses A-F in parallel. Add lens G only if the user asks about competitors or the market.
+- Video: always run `video_frames.py` first, then use Full mode plus lens H. Send subagents the frames and `manifest.json`, never the raw video.
 
 Multi-agent runs cost roughly 15x a chat in tokens, so use Full mode only when it pays off.
 
@@ -39,7 +39,7 @@ python scripts/video_frames.py VIDEO --out frames/           # hook frames 0-3 s
 Platform names and current specs: [references/platform-specs.md](references/platform-specs.md). Dependencies: `scripts/requirements.txt`.
 
 ## 3. Fan out the lenses (Full mode)
-Spawn in **one turn, in parallel**. Always set `model` explicitly. If the plugin's agents (`agents/rea-*.md`) are installed, call them by name; otherwise spawn a general agent with the same model and brief.
+Spawn them in one turn, in parallel. Always set `model` explicitly. If the plugin's agents (`agents/rea-*.md`) are installed, call them by name; otherwise spawn a general agent with the same model and brief.
 
 | Lens | Agent | Model |
 |---|---|---|
@@ -71,26 +71,26 @@ Output: bullets, max 250 words, end with 'Confidence: high/med/low'.
 ## 4. Check (coordinator)
 - Read only the capped reports. Claims in B-H must match the inventory (A) and the measured facts; drop any claim about something A did not see or that a measurement contradicts.
 - Keep disagreements and say which signal drives each reading.
-- A thin or low-confidence report goes back one tier up (haiku -> sonnet -> opus). Don't redo it yourself.
+- A thin or low-confidence report goes back one tier up (haiku, then sonnet, then opus). Don't redo it yourself.
 - Any "why" claim without an evidence tag gets a tag or gets removed. Blog-level CTR numbers are always [H].
 
 ## 5. Synthesize
 Fill [assets/report-template.md](assets/report-template.md); a filled example is in [examples/example-report.md](examples/example-report.md). Translate the headings into the user's language.
 
-1. **One-line verdict**
-2. **Why it grabs attention**: top 3 reasons, each tied to a visible element, with tags
-3. **Why this tone**: palette, mood, audience, category convention
-4. **Copy & persuasion**: hook, CTA, structure (AIDA/PAS/BAB/none), levers
-5. **Scores**: scroll-stop 0-5 and the ABCD check, from the rubric
-6. **Weak spots**: ranked, including safe-zone, readability and compliance flags
-7. **Make it better**: 3-5 changes (what, where, why, expected effect); at least one each for attention, tone and copy
-8. **Reusable formula**: the pattern as a checklist
-9. Optional: **Brief for a new version**: creative brief or image prompt, plus one-sentence alt text
+1. One-line verdict
+2. Why it grabs attention: top 3 reasons, each tied to a visible element, with tags
+3. Why this tone: palette, mood, audience, category convention
+4. Copy & persuasion: hook, CTA, structure (AIDA/PAS/BAB/none), levers
+5. Scores: scroll-stop 0-5 and the ABCD check, from the rubric
+6. Weak spots: ranked, including safe-zone, readability and compliance flags
+7. Make it better: 3-5 changes (what, where, why, expected effect); at least one each for attention, tone and copy
+8. Reusable formula: the pattern as a checklist
+9. Optional: brief for a new version: creative brief or image prompt, plus one-sentence alt text
 
 Attach the script overlays (safe zone, saliency, thumbnails) when they show the problem.
 
 ## 6. Follow-ups (offer one, don't do it unasked)
-Produce the improved design · A/B plan with 2-3 variants that each change one variable · score the user's own visual against the extracted formula.
+Produce the improved design; an A/B plan with 2-3 variants that each change one variable; or score the user's own visual against the extracted formula.
 
 ## Rules
 - Evidence over taste. Keep observation, interpretation and recommendation separate.

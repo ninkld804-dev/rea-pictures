@@ -19,10 +19,10 @@ Meanings are tendencies, not laws. Always check them against the category, the a
 | Gold / beige | luxury, tradition, warmth | jewelry, hotels, festive |
 
 ## Tone dimensions
-- **Saturation**: high = loud, young, mass-market; low/muted = calm, premium, editorial.
-- **Brightness**: high-key = airy, fresh, safe; low-key = dramatic, premium, night.
-- **Temperature**: warm = appetite, comfort, human; cool = tech, clean, trust.
-- **Accent-on-neutral**: one hot color on a calm field is the strongest attention device; count how many accents compete.
+- Saturation: high = loud, young, mass-market; low/muted = calm, premium, editorial.
+- Brightness: high-key = airy, fresh, safe; low-key = dramatic, premium, night.
+- Temperature: warm = appetite, comfort, human; cool = tech, clean, trust.
+- Accent-on-neutral: one hot color on a calm field is the strongest attention device; count how many accents compete.
 
 ## Thai context notes
 - Gold and red read strongly as festive/auspicious (Chinese New Year, Songkran promos, temple/merit themes).

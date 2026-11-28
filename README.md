@@ -1,6 +1,6 @@
 # rea-pictures
 
-An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Six parallel lens agents work out **why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version**. Every claim is tied to something visible in the image.
+An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, plus one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image.
 
 ## How it works
 | Lens | Model | Answers |
@@ -39,18 +39,18 @@ skills/rea-pictures/
 ```
 
 ## Install
-**Claude Code (plugin, includes the agents):**
+Claude Code (plugin, includes the agents):
 ```
 /plugin marketplace add ninkld804-dev/rea-pictures
 /plugin install rea-pictures@rea-pictures
 ```
 
-**Skill only (any Agent Skills client):** copy `skills/rea-pictures/` into one of:
+Skill only (any Agent Skills client): copy `skills/rea-pictures/` into one of:
 - `~/.claude/skills/` or `.claude/skills/` (Claude Code)
 - `.agents/skills/` (Codex CLI, GitHub Copilot)
 - `.github/skills/` (GitHub Copilot, project level)
 
-**Claude.ai:** zip the `skills/rea-pictures/` folder and upload it under Settings → Capabilities → Skills.
+Claude.ai: zip the `skills/rea-pictures/` folder and upload it under Settings → Capabilities → Skills.
 
 ## Usage
 Attach an image and ask, for example: "Why does this ad work, why this color tone, and how can I make it better?" Questions can be in any language; the answer comes back in the language you asked in.

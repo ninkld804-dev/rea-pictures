@@ -18,7 +18,7 @@ Run this before writing "Make it better". It flags risk; it is never legal advic
 - Section 40 bans false or exaggerated claims. Typical flagged phrases: "instant weight loss", "fat burning", "slim in 7 days".
 - Cosmetics: no pre-approval, but therapeutic or drug-like claims (cures, treats, heals) are a risk.
 - Before/after images and weight-loss claims are also restricted by Meta and TikTok ad policies.
-- Output form: "Risk flag: [phrase] - [why] - suggested safer wording". No guarantee of legality.
+- Output form: "Risk flag: [phrase]; [why]; suggested safer wording". No guarantee of legality.
 
 ## Platform ad policies [P]
 Meta and TikTok restrict personal-attribute claims, misleading before/after, health and weight-loss claims, and deceptive urgency. Say which policy area may apply and tell the user to check the current policy text; do not quote policy from memory.

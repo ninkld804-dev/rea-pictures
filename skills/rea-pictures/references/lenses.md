@@ -7,7 +7,7 @@ Paste the matching section into each worker brief. Every answer must point to a 
 
 All lenses: tag every claim [R] research, [P] platform guidance, [H] practitioner heuristic, [O] observed in this image (see scoring-rubric.md). Use measured script outputs when provided and do not contradict them.
 
-## A. Inventory (haiku) - observation only
+## A. Inventory (haiku), observation only
 - Format: ratio (1:1, 4:5, 9:16, 16:9), approx resolution, platform crop risk.
 - Subjects: people (count, role, gaze direction, expression), products, objects, background.
 - Text: every line verbatim, approx size rank (1 = biggest), position (top-left ... bottom-right), font style (serif / sans / script / handwritten / bold display).
@@ -15,7 +15,7 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - Color: 3-6 dominant colors with approx hex (use measured facts if given).
 - Layout: grid (centered, rule of thirds, split, Z-pattern, F-pattern), focal point, whitespace share (low / med / high).
 - Use ocr_text.py output as the text source of truth; mark low-confidence text as such.
-- Do NOT judge or explain. List only.
+- Do not judge or explain. List only.
 
 ## B. Attention & composition (sonnet)
 - Eye path: 1st, 2nd, 3rd fixation and the cause of each (face/eyes, highest contrast, largest element, isolated color, motion cue, leading line, text in a box).
@@ -39,7 +39,7 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - Hook: first words read; type (question, number, bold claim, how-to, warning, curiosity gap, before/after).
 - Value proposition: is the benefit clear within 3 seconds?
 - CTA: wording, position, visual weight; is there exactly one?
-- Hierarchy: headline -> sub -> details; count of text blocks (more than 3 = clutter risk).
+- Hierarchy: headline, then sub, then details; count of text blocks (more than 3 = clutter risk).
 - Typography: font personality vs brand; legibility on mobile; Thai text line-break and tone-mark clipping.
 - Name the copy structure (AIDA, PAS, Before-After-Bridge, or none; do not force a fit).
 - Text share: compare text_area_ratio from ocr_text.py with Meta's guidance that under 20% text tends to perform better [P]; guide, not a rule.
@@ -61,5 +61,5 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - One A/B test idea that changes a single variable.
 - Include alt text (1-2 sentences) for the improved version.
 
-## H. Video hook & pacing (sonnet) - video files only
+## H. Video hook & pacing (sonnet), video files only
 Follow video.md: run video_frames.py first, check the hook window (0-1 s, by 3 s), brand timing (2 s / 5 s), sound-off test, pacing and payoff vs bait. Answer from frames and manifest only; audio is "not observable from frames".
