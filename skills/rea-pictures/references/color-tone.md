@@ -1,6 +1,6 @@
 # Color & tone reference
 
-Contents: common associations | tone dimensions | Thai context notes | contrast rules of thumb
+Contents: common associations | tone dimensions | Cultural context notes | contrast rules of thumb
 
 Meanings are tendencies, not laws. Always check them against the category, the audience and the rest of the picture.
 
@@ -24,12 +24,17 @@ Meanings are tendencies, not laws. Always check them against the category, the a
 - Temperature: warm = appetite, comfort, human; cool = tech, clean, trust.
 - Accent-on-neutral: one hot color on a calm field is the strongest attention device; count how many accents compete.
 
-## Thai context notes
-- Gold and red read strongly as festive/auspicious (Chinese New Year, Songkran promos, temple/merit themes).
-- Yellow has royal and Monday associations; purple/blue/other day-colors may carry meaning for some audiences.
-- Mobile-first, loud, saturated promo style (big price, starburst badges) is a common Thai e-commerce convention (Shopee/Lazada style); breaking it with calm minimal design can signal premium.
-- Pastel and soft-pink "Korean style" palettes are a common convention for beauty and cafe content aimed at young Thai women.
-- Check Thai typography: tone marks and vowels above/below can clip with tight line height.
+## Cultural context notes
+All of these are tendencies to verify with the target market's audience, not rules. Meaning shifts with category, religion, age and context.
+- Red: luck, celebration and prosperity in China and parts of East Asia; danger, stop or sale in much of the West; check for stock-market conventions (red can mean rising or falling depending on the market) [H].
+- White: purity, cleanliness and weddings in much of the West; associated with mourning in parts of East Asia [H].
+- Green: nature and health in the West; often linked with Islam and positively regarded in many Middle Eastern markets; also a finance/profit color [H].
+- Gold and red: festive and auspicious in many East and Southeast Asian markets (Lunar New Year promos) [H].
+- Black: luxury and power in the West; can carry mourning or negative associations in some contexts [H].
+- Thailand as one example: yellow has royal associations, and each weekday has an associated color (so purple, blue and others can carry meaning for some audiences); gold and red read as festive [H].
+- Loud, saturated promo style is a common marketplace convention in many regions (see regional-conventions.md); breaking it with calm minimal design can signal premium.
+- Pastel and soft-pink palettes are a common convention for beauty and cafe content aimed at young audiences in several markets (for example Korean-style aesthetics) [H].
+- Check typography for the script in use: tone marks, diacritics and vowels above or below the line can clip with tight line height.
 
 ## Contrast rules of thumb
 - Small text needs >= 4.5:1 contrast; large headline text >= 3:1 (WCAG). `scripts/extract_palette.py` reports the best available text contrast for the palette.

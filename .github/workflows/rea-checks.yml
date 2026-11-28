@@ -1,0 +1,39 @@
+name: rea-checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa tesseract-ocr-vie \
+            tesseract-ocr-jpn tesseract-ocr-chi-sim tesseract-ocr-ara tesseract-ocr-tha \
+            ffmpeg fonts-noto-core fonts-noto-cjk fonts-thai-tlwg
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r skills/rea-pictures/scripts/requirements.txt
+          pip install pytesseract opencv-contrib-python-headless pyyaml
+
+      - name: Lint the skill package
+        run: python skills/rea-pictures/evals/lint_skill.py
+
+      - name: Run script checks on fixtures
+        run: python skills/rea-pictures/evals/run_checks.py
+
+
+      - name: Check example report
+        run: python skills/rea-pictures/evals/check_report.py skills/rea-pictures/examples/example-report.md

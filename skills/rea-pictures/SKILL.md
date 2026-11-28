@@ -1,11 +1,11 @@
 ---
 name: rea-pictures
-description: Reverse-engineers ads, thumbnails, posters, social posts, product images and short videos to explain why they grab attention, why they use their colors, tone and wording, and how to make a better version. Use whenever the user shares a visual and asks why it works, why it gets clicks or views, what to improve, or wants a teardown, critique or creative brief - including Shopee, Lazada, TikTok, LINE, Facebook, Instagram and YouTube creatives, in any language.
+description: Reverse-engineers ads, thumbnails, posters, social posts, product images and short videos to explain why they grab attention, why they use their colors, tone and wording, and how to make a better version. Use whenever the user shares a visual and asks why it works, why it gets clicks or views, what to improve, or wants a teardown, critique or creative brief - on any platform or market (for example Instagram, TikTok, YouTube, Amazon or Shopee), in any language.
 license: MIT
-compatibility: Full mode needs a subagent tool (Claude Code Agent/Task). Scripts need Python 3.10+, Pillow and numpy; OCR needs easyocr or tesseract with Thai data; saliency needs opencv-contrib-python; video needs ffmpeg. Every script is optional.
+compatibility: Full mode needs a subagent tool (Claude Code Agent/Task). Scripts need Python 3.10+, Pillow and numpy; OCR needs easyocr or tesseract with the language packs you need; saliency needs opencv-contrib-python; video needs ffmpeg. Every script is optional.
 metadata:
   author: ninkld804-dev
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # rea-pictures: reverse-engineer pictures
@@ -16,7 +16,7 @@ All instructions, worker briefs and worker reports are in English. Only the fina
 
 ## 0. Intake
 1. Get the input: image(s), video, or URL (fetch it first). If there is no visual at all, ask for one; never analyze an imagined picture.
-2. Context, one line each, ask only what is missing and matters: platform/placement, audience, goal (click, buy, follow, recall), the user's own product if adapting.
+2. Context, one line each, ask only what is missing and matters: platform/placement, target market(s) and language(s), audience, goal (click, buy, follow, recall), the user's own product if adapting.
 3. Several visuals = comparison: what they share is the pattern that works.
 
 ## 1. Choose a mode
@@ -30,7 +30,7 @@ Multi-agent runs cost roughly 15x a chat in tokens, so use Full mode only when i
 Run whatever is installed; skip the rest silently and let the lenses rely on visual reading. Pass the JSON to every lens so they don't re-measure.
 ```
 python scripts/extract_palette.py IMG --json                 # colors, brightness, saturation, contrast
-python scripts/ocr_text.py IMG --out ocr.json                # text boxes, text_area_ratio (Thai + English)
+python scripts/ocr_text.py IMG --out ocr.json                # text boxes, text_area_ratio; pass --langs for the languages in the image, e.g. en,ja
 python scripts/safe_zone_check.py IMG --platform P --boxes ocr.json --overlay safezone.png   # 9:16 placements
 python scripts/thumb_sim.py IMG --boxes ocr.json --sheet thumbs.png --json                 # small-size readability, per-box contrast
 python scripts/saliency.py IMG --boxes ocr.json --overlay saliency.png --json              # predicted attention hotspots
@@ -54,9 +54,9 @@ Spawn them in one turn, in parallel. Always set `model` explicitly. If the plugi
 
 Checklists for each lens: [references/lenses.md](references/lenses.md). Paste the lens's section into its brief. Supporting references:
 - [references/scoring-rubric.md](references/scoring-rubric.md): evidence tags, anchored scroll-stop score, ABCD, brand fluency
-- [references/color-tone.md](references/color-tone.md) and [references/thai-market.md](references/thai-market.md)
+- [references/color-tone.md](references/color-tone.md) (lens C, cultural notes) and [references/regional-conventions.md](references/regional-conventions.md) (lens C and G)
 - [references/persuasion-levers.md](references/persuasion-levers.md)
-- [references/compliance.md](references/compliance.md): lens F must apply it before proposing fixes
+- [references/compliance.md](references/compliance.md): lens F must apply it for the target market before proposing fixes (verify current rules, cite sources or mark them unverified)
 - [references/video.md](references/video.md): lens H
 
 Brief template:
@@ -73,6 +73,8 @@ Output: bullets, max 250 words, end with 'Confidence: high/med/low'.
 - Keep disagreements and say which signal drives each reading.
 - A thin or low-confidence report goes back one tier up (haiku, then sonnet, then opus). Don't redo it yourself.
 - Any "why" claim without an evidence tag gets a tag or gets removed. Blog-level CTR numbers are always [H].
+- An [R] tag must name its source on the same line (authors and year, a DOI, an arXiv id or a URL); without one, downgrade it to [H]. An [O] claim about color, text, contrast or area must quote the script output it comes from when that script ran, because vision models misread embedded text and colors.
+- Before sending, run `python evals/check_report.py REPORT.md` on the draft if Python is available, and fix whatever it flags.
 
 ## 5. Synthesize
 Fill [assets/report-template.md](assets/report-template.md); a filled example is in [examples/example-report.md](examples/example-report.md). Translate the headings into the user's language.
@@ -97,5 +99,5 @@ Produce the improved design; an A/B plan with 2-3 variants that each change one 
 - Predicted attention (saliency) is not measured eye-tracking. Say so.
 - Never identify real people; describe them by role.
 - Improvements must be original: never copy someone else's logo, character or trade dress.
-- No dark patterns in recommendations. Flag legal risk, but don't give legal advice.
-- Evals: `evals/evals.json` and `evals/trigger-queries.json`. Run each eval with and without the skill, and grade with `agents/rea-grader.md`.
+- No dark patterns in recommendations. Flag legal risk for the target market, but don't give legal advice.
+- Evals: `evals/run_checks.py` tests the scripts against synthetic fixtures with known answers, and `evals/lint_skill.py` checks the package; both run without an LLM. `evals/evals.json` and `evals/trigger-queries.json` hold the behavior evals: run each with and without the skill, and grade with `agents/rea-grader.md`. See `evals/README.md`.

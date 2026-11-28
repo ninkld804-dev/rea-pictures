@@ -1,0 +1,13 @@
+{
+  "_comment": "Input strings for make_fixtures.py. Non-Latin text is allowed here and in ground_truth.json only (OCR ground truth).",
+  "en_large": "BIG SALE 50% OFF TODAY ONLY",
+  "en_small": "Terms and conditions apply. Offer valid while stocks last.",
+  "es": "¡Última oportunidad! Envío gratis hoy",
+  "vi": "Giảm giá đặc biệt cho khách hàng mới",
+  "ja": "新商品が登場 送料無料でお届け",
+  "zh": "限时特惠 全场五折 立即抢购",
+  "ar": "خصم خاص للعملاء الجدد اليوم",
+  "th": "ลดราคาพิเศษ ส่งฟรีทั่วประเทศ",
+  "mixed_en_ja": "NEW ARRIVAL 新商品入荷 SALE",
+  "mixed_en_th": "FLASH SALE ลดราคา 50% วันนี้"
+}

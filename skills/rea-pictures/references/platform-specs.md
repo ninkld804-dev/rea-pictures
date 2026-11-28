@@ -6,8 +6,7 @@ Last verified: 2026-11. Specs change often; treat numbers as a starting point an
 - Meta (Facebook / Instagram)
 - TikTok
 - YouTube
-- LINE Official Account
-- Marketplaces: Shopee, Lazada, TikTok Shop
+- Regional platforms (LINE, marketplaces, WeChat, Xiaohongshu, KakaoTalk)
 - Which script checks what
 
 ## Meta (Facebook / Instagram)
@@ -27,17 +26,23 @@ Last verified: 2026-11. Specs change often; treat numbers as a starting point an
 - Attention [R]: one eye-tracking study of YouTube search results (Bitzenbauer et al., arXiv 2307.16326; 24 German pre-service physics teachers) found thumbnails got 35.39% of dwell time versus 9.58% for titles. Small, specialized sample: directional only.
 - Blog claims such as "faces raise CTR 20-30%" are [H], not facts.
 
-## LINE Official Account
-- Rich menu [P]: JPEG or PNG, max 1 MB; large 2500x1686 px, compact 2500x843 px.
-- Keep tap areas visually distinct and text large; the menu is viewed on phones in a chat context [H].
+## Regional platforms
+Sources conflict and rules differ by seller tier, category and country; confirm on the platform's current help page or seller center. Anything not marked [P] below is approximate.
 
-## Marketplaces: Shopee, Lazada, TikTok Shop
-Sources conflict and rules differ by seller tier; confirm in the seller center.
+### Marketplaces
+- Amazon [P/H]: the main image is expected on a pure white background with the product filling most of the frame (commonly cited as about 85%), no text, badges or watermarks on the main image, and a minimum size for zoom (commonly cited as 1000 px on the longest side). Check Amazon's current image requirements for the category.
 - Shopee [P/H]: main image 1:1, min 500x500, max 2 MB, up to 9 images, product should fill at least 70% of the frame.
 - Lazada [P/H]: main image 1:1, product should fill at least 80%, no collage on the main image.
-- White background is recommended, and stricter for Shopee Mall / LazMall [H].
+- Mercado Libre: main image on a white or clean background, no text or logos on the main photo (commonly stated); check the platform's current help page for exact size and fill.
+- White background is recommended in most marketplaces, and stricter for premium or brand-store tiers (for example Shopee Mall, LazMall) [H].
 - TikTok Shop: product images follow marketplace conventions (1:1, clean product); videos follow TikTok rules above. Verify in the seller center.
-- For style conventions (price badges, double-date campaigns) see thai-market.md.
+- For style conventions (price badges, double-date campaigns, regional layouts) see regional-conventions.md.
+
+### Messaging and social platforms
+- LINE Official Account rich menu [P]: JPEG or PNG, max 1 MB; large 2500x1686 px, compact 2500x843 px. Keep tap areas visually distinct and text large; the menu is viewed on phones in a chat context [H].
+- WeChat (Official Accounts, Moments): check the platform's current help page for cover and image sizes.
+- Xiaohongshu: vertical covers with a large title are a common convention [H]; check the platform's current help page for sizes.
+- KakaoTalk: check the platform's current help page for message and banner sizes.
 
 ## Which script checks what
 | Question | Script |

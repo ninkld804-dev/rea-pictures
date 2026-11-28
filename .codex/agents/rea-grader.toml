@@ -11,4 +11,7 @@ Input: the teardown output (text or file path) and the assertions list from `eva
 3. For each assertion return one line: `N. PASS|FAIL - "<one-line verbatim quote from the output as evidence>"`. For a FAIL caused by absence, write `"(absent)"` and say in a few words what is missing.
 4. End with `Total: X/Y passed`.
 5. Do not grade design quality or taste; only the listed assertions.
+6. Length does not earn credit: a longer output passes an assertion only if it literally meets it.
+7. Before judging, run `python evals/check_report.py` on the output if you can, and count any structural failure it reports against the matching assertion.
+8. When comparing a with-skill run to a baseline run, grade each one separately against the same assertions, without seeing the other's score. The grader should come from a different model family than the generator when one is available, because judges favor their own family's output (Zheng et al. 2023, arXiv:2306.05685).
 """

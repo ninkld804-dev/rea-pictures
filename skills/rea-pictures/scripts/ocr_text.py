@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Extract text boxes from an image (OCR) for the rea-pictures skill.
 
-Usage: python ocr_text.py IMAGE [--langs th,en] [--json] [--out FILE]
+Usage: python ocr_text.py IMAGE [--langs en] [--json] [--out FILE]
+
+Pass the languages in the image, e.g. --langs en,ja or th,en (easyocr codes;
+mapped to tesseract codes for the fallback engine; unknown codes pass through).
 
 Per box: text, confidence (0-1), bbox [x0,y0,x1,y1], height_px, height_pct.
 Text with confidence < 0.5 is reported as "[unreadable]" (never guessed).
 Summary: engine, word_count, text_area_ratio, smallest_text_height_pct,
 low_confidence_count and a "heavy_text" flag when text covers > 20% of the image.
 Engines: easyocr (pip install easyocr), fallback pytesseract
-(apt install tesseract-ocr tesseract-ocr-tha && pip install pytesseract).
+(apt install tesseract-ocr tesseract-ocr-<lang> && pip install pytesseract).
 Exit code 2 if no OCR engine is available. --out writes the JSON that
 safe_zone_check.py, thumb_sim.py and saliency.py read via --boxes.
 """
@@ -27,7 +30,11 @@ except ImportError:
 
 CONF_MIN = 0.5
 HEAVY_RATIO = 0.20
-LANG_TESS = {"th": "tha", "en": "eng"}
+LANG_TESS = {
+    "en": "eng", "th": "tha", "ja": "jpn", "ch_sim": "chi_sim", "zh": "chi_sim",
+    "ch_tra": "chi_tra", "ko": "kor", "ar": "ara", "es": "spa", "fr": "fra",
+    "de": "deu", "vi": "vie", "id": "ind", "pt": "por", "hi": "hin",
+}
 
 
 def run_easyocr(path, langs):
@@ -36,7 +43,9 @@ def run_easyocr(path, langs):
     except ImportError:
         return None
     try:
-        reader = easyocr.Reader(langs, gpu=False)
+        # easyocr uses its own codes for Chinese
+        easy = [{"zh": "ch_sim", "zh-cn": "ch_sim", "zh-tw": "ch_tra"}.get(l.lower(), l) for l in langs]
+        reader = easyocr.Reader(easy, gpu=False)
         res = reader.readtext(path)
     except Exception as e:
         sys.exit(f"ERROR: easyocr failed: {e}")
@@ -53,7 +62,7 @@ def run_tesseract(img, langs):
         import pytesseract
     except ImportError:
         return None
-    lang = "+".join(LANG_TESS.get(l, l) for l in langs) if langs != ["th", "en"] else "tha+eng"
+    lang = "+".join(LANG_TESS.get(l, l) for l in langs)
     try:
         d = pytesseract.image_to_data(img, lang=lang, output_type=pytesseract.Output.DICT)
     except pytesseract.TesseractNotFoundError:
@@ -128,14 +137,14 @@ def analyze(path, langs):
 def _no_engine():
     sys.stderr.write("ERROR: no OCR engine available. Install one of:\n"
                      "  pip install easyocr\n"
-                     "  apt install tesseract-ocr tesseract-ocr-tha && pip install pytesseract\n")
+                     "  apt install tesseract-ocr tesseract-ocr-<lang> && pip install pytesseract\n")
     sys.exit(2)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("image")
-    p.add_argument("--langs", default="th,en", help="comma list of easyocr codes (default th,en)")
+    p.add_argument("--langs", default="en", help="comma list of easyocr codes for the languages in the image, e.g. en,ja or th,en (default en)")
     p.add_argument("--json", action="store_true", help="print full JSON")
     p.add_argument("--out", help="write full JSON to this file")
     a = p.parse_args()

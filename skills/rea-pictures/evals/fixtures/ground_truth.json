@@ -1,0 +1,914 @@
+{
+ "seed": 20240601,
+ "generator": "make_fixtures.py",
+ "fixtures": [
+  {
+   "id": "ocr_en_large_hi",
+   "kind": "ocr",
+   "file": "images/ocr_en_large_hi.png",
+   "size": [
+    1587,
+    171
+   ],
+   "text": "BIG SALE 50% OFF TODAY ONLY",
+   "bbox": [
+    50,
+    50,
+    1537,
+    121
+   ],
+   "lang": "en",
+   "langs": "en",
+   "script": "latin",
+   "cer_max": 0.1,
+   "font_role": "sans-bold",
+   "font_px": 96,
+   "fg": "#111111",
+   "bg": "#FFFFFF",
+   "contrast_ratio": 18.88,
+   "noise_sigma": 0.0,
+   "note": ""
+  },
+  {
+   "id": "ocr_en_small_lo",
+   "kind": "ocr",
+   "file": "images/ocr_en_small_lo.png",
+   "size": [
+    853,
+    91
+   ],
+   "text": "Terms and conditions apply. Offer valid while stocks last.",
+   "bbox": [
+    30,
+    30,
+    823,
+    61
+   ],
+   "lang": "en",
+   "langs": "en",
+   "script": "latin",
+   "cer_max": 0.1,
+   "font_role": "sans",
+   "font_px": 30,
+   "fg": "#666666",
+   "bg": "#C8C8C8",
+   "contrast_ratio": 3.43,
+   "noise_sigma": 3.0,
+   "note": "small text, contrast about 3.4:1, Gaussian noise sigma 3 (seeded)"
+  },
+  {
+   "id": "ocr_es",
+   "kind": "ocr",
+   "file": "images/ocr_es.png",
+   "size": [
+    1220,
+    176
+   ],
+   "text": "¡Última oportunidad! Envío gratis hoy",
+   "bbox": [
+    50,
+    50,
+    1170,
+    126
+   ],
+   "lang": "es",
+   "langs": "es",
+   "script": "latin",
+   "cer_max": 0.1,
+   "font_role": "sans",
+   "font_px": 64,
+   "fg": "#7A1020",
+   "bg": "#FFF4E0",
+   "contrast_ratio": 10.02,
+   "noise_sigma": 0.0,
+   "note": ""
+  },
+  {
+   "id": "ocr_vi",
+   "kind": "ocr",
+   "file": "images/ocr_vi.png",
+   "size": [
+    1176,
+    164
+   ],
+   "text": "Giảm giá đặc biệt cho khách hàng mới",
+   "bbox": [
+    50,
+    50,
+    1126,
+    114
+   ],
+   "lang": "vi",
+   "langs": "vi",
+   "script": "latin",
+   "cer_max": 0.1,
+   "font_role": "sans",
+   "font_px": 60,
+   "fg": "#0B3D2E",
+   "bg": "#E9F7EF",
+   "contrast_ratio": 11.05,
+   "noise_sigma": 0.0,
+   "note": ""
+  },
+  {
+   "id": "ocr_ja",
+   "kind": "ocr",
+   "file": "images/ocr_ja.png",
+   "size": [
+    1010,
+    162
+   ],
+   "text": "新商品が登場 送料無料でお届け",
+   "bbox": [
+    50,
+    50,
+    960,
+    112
+   ],
+   "lang": "ja",
+   "langs": "ja",
+   "script": "cjk",
+   "cer_max": 0.25,
+   "font_role": "cjk-jp",
+   "font_px": 64,
+   "fg": "#102A43",
+   "bg": "#FFFFFF",
+   "contrast_ratio": 14.64,
+   "noise_sigma": 0.0,
+   "note": ""
+  },
+  {
+   "id": "ocr_zh",
+   "kind": "ocr",
+   "file": "images/ocr_zh.png",
+   "size": [
+    598,
+    139
+   ],
+   "text": "限时特惠 全场五折 立即抢购",
+   "bbox": [
+    50,
+    50,
+    548,
+    89
+   ],
+   "lang": "zh",
+   "langs": "ch_sim",
+   "script": "cjk",
+   "cer_max": 0.25,
+   "font_role": "cjk-sc",
+   "font_px": 40,
+   "fg": "#FFFFFF",
+   "bg": "#B71C1C",
+   "contrast_ratio": 6.57,
+   "noise_sigma": 0.0,
+   "note": "small CJK text, light on dark"
+  },
+  {
+   "id": "ocr_ar",
+   "kind": "ocr",
+   "file": "images/ocr_ar.png",
+   "size": [
+    866,
+    172
+   ],
+   "text": "خصم خاص للعملاء الجدد اليوم",
+   "bbox": [
+    50,
+    50,
+    816,
+    122
+   ],
+   "lang": "ar",
+   "langs": "ar",
+   "script": "arabic",
+   "cer_max": 0.25,
+   "font_role": "arabic",
+   "font_px": 64,
+   "fg": "#1A1A1A",
+   "bg": "#FFFFFF",
+   "contrast_ratio": 17.4,
+   "noise_sigma": 0.0,
+   "note": ""
+  },
+  {
+   "id": "ocr_th",
+   "kind": "ocr",
+   "file": "images/ocr_th.png",
+   "size": [
+    865,
+    163
+   ],
+   "text": "ลดราคาพิเศษ ส่งฟรีทั่วประเทศ",
+   "bbox": [
+    50,
+    50,
+    815,
+    113
+   ],
+   "lang": "th",
+   "langs": "th",
+   "script": "thai",
+   "cer_max": 0.25,
+   "font_role": "thai",
+   "font_px": 64,
+   "fg": "#222222",
+   "bg": "#FFFFFF",
+   "contrast_ratio": 15.91,
+   "noise_sigma": 0.0,
+   "note": ""
+  },
+  {
+   "id": "ocr_mixed_en_ja",
+   "kind": "ocr",
+   "file": "images/ocr_mixed_en_ja.png",
+   "size": [
+    945,
+    158
+   ],
+   "text": "NEW ARRIVAL 新商品入荷 SALE",
+   "bbox": [
+    50,
+    50,
+    895,
+    108
+   ],
+   "lang": "mixed",
+   "langs": "en,ja",
+   "script": "mixed",
+   "cer_max": 0.25,
+   "font_role": "cjk-jp",
+   "font_px": 60,
+   "fg": "#000000",
+   "bg": "#FFE082",
+   "contrast_ratio": 16.24,
+   "noise_sigma": 0.0,
+   "note": "English plus Japanese in one line"
+  },
+  {
+   "id": "ocr_mixed_en_th",
+   "kind": "ocr",
+   "file": "images/ocr_mixed_en_th.png",
+   "size": [
+    1037,
+    170
+   ],
+   "text": "FLASH SALE ลดราคา 50% วันนี้",
+   "bbox": [
+    50,
+    50,
+    987,
+    120
+   ],
+   "lang": "mixed",
+   "langs": "en,th",
+   "script": "mixed",
+   "cer_max": 0.25,
+   "font_role": "thai-latin-bold",
+   "font_px": 64,
+   "fg": "#FFFFFF",
+   "bg": "#1565C0",
+   "contrast_ratio": 5.75,
+   "noise_sigma": 0.0,
+   "note": "English plus Thai in one line, light on dark"
+  },
+  {
+   "id": "palette_2",
+   "kind": "palette",
+   "file": "images/palette_2.png",
+   "size": [
+    400,
+    400
+   ],
+   "colors": [
+    {
+     "hex": "#1F3A93",
+     "share": 0.6
+    },
+    {
+     "hex": "#F5E6C8",
+     "share": 0.4
+    }
+   ]
+  },
+  {
+   "id": "palette_3",
+   "kind": "palette",
+   "file": "images/palette_3.png",
+   "size": [
+    400,
+    400
+   ],
+   "colors": [
+    {
+     "hex": "#E63946",
+     "share": 0.5
+    },
+    {
+     "hex": "#1D3557",
+     "share": 0.25
+    },
+    {
+     "hex": "#F1FAEE",
+     "share": 0.25
+    }
+   ]
+  },
+  {
+   "id": "palette_5",
+   "kind": "palette",
+   "file": "images/palette_5.png",
+   "size": [
+    400,
+    400
+   ],
+   "colors": [
+    {
+     "hex": "#5A3A22",
+     "share": 0.5
+    },
+    {
+     "hex": "#FFC928",
+     "share": 0.1875
+    },
+    {
+     "hex": "#2E8B57",
+     "share": 0.125
+    },
+    {
+     "hex": "#8E44AD",
+     "share": 0.0938
+    },
+    {
+     "hex": "#FFFFFF",
+     "share": 0.0938
+    }
+   ]
+  },
+  {
+   "id": "safe_cta_bottom",
+   "kind": "safe_zone",
+   "file": "images/safe_cta_bottom.png",
+   "size": [
+    1080,
+    1920
+   ],
+   "regions": [
+    {
+     "label": "headline",
+     "text": "FRESH BAKED BREAD",
+     "bbox": [
+      150,
+      502,
+      806,
+      550
+     ],
+     "flags": {
+      "meta-stories-reels": false,
+      "meta-reels-disclaimer": false,
+      "tiktok-infeed": false,
+      "youtube-shorts": false
+     }
+    },
+    {
+     "label": "subline",
+     "text": "Free delivery today",
+     "bbox": [
+      150,
+      1188,
+      533,
+      1227
+     ],
+     "flags": {
+      "meta-stories-reels": false,
+      "meta-reels-disclaimer": true,
+      "tiktok-infeed": false,
+      "youtube-shorts": false
+     }
+    },
+    {
+     "label": "cta",
+     "text": "ORDER NOW",
+     "bbox": [
+      300,
+      1545,
+      750,
+      1598
+     ],
+     "flags": {
+      "meta-stories-reels": true,
+      "meta-reels-disclaimer": true,
+      "tiktok-infeed": true,
+      "youtube-shorts": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "safe_all_safe",
+   "kind": "safe_zone",
+   "file": "images/safe_all_safe.png",
+   "size": [
+    1080,
+    1920
+   ],
+   "regions": [
+    {
+     "label": "headline",
+     "text": "FRESH BAKED BREAD",
+     "bbox": [
+      150,
+      582,
+      806,
+      630
+     ],
+     "flags": {
+      "meta-stories-reels": false,
+      "meta-reels-disclaimer": false,
+      "tiktok-infeed": false,
+      "youtube-shorts": false
+     }
+    },
+    {
+     "label": "cta",
+     "text": "ORDER NOW",
+     "bbox": [
+      300,
+      885,
+      750,
+      938
+     ],
+     "flags": {
+      "meta-stories-reels": false,
+      "meta-reels-disclaimer": false,
+      "tiktok-infeed": false,
+      "youtube-shorts": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "safe_tiktok_rail",
+   "kind": "safe_zone",
+   "file": "images/safe_tiktok_rail.png",
+   "size": [
+    1080,
+    1920
+   ],
+   "regions": [
+    {
+     "label": "headline",
+     "text": "SHOP THE LOOK",
+     "bbox": [
+      150,
+      582,
+      660,
+      630
+     ],
+     "flags": {
+      "meta-stories-reels": false,
+      "meta-reels-disclaimer": false,
+      "tiktok-infeed": false,
+      "youtube-shorts": false
+     }
+    },
+    {
+     "label": "rail",
+     "text": "SALE",
+     "bbox": [
+      960,
+      916,
+      1074,
+      952
+     ],
+     "flags": {
+      "meta-stories-reels": true,
+      "meta-reels-disclaimer": true,
+      "tiktok-infeed": true,
+      "youtube-shorts": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "contrast_pairs",
+   "kind": "contrast",
+   "file": "images/contrast_pairs.png",
+   "size": [
+    1000,
+    1000
+   ],
+   "boxes": [
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      43,
+      728,
+      133
+     ],
+     "height_pct": 9.0,
+     "fg": "#000000",
+     "bg": "#FFFFFF",
+     "size_class": "large",
+     "ratio": 21.0,
+     "threshold": 3.0,
+     "pass": true
+    },
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      154,
+      348,
+      196
+     ],
+     "height_pct": 4.2,
+     "fg": "#595959",
+     "bg": "#FFFFFF",
+     "size_class": "small",
+     "ratio": 7.0,
+     "threshold": 4.5,
+     "pass": true
+    },
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      293,
+      728,
+      383
+     ],
+     "height_pct": 9.0,
+     "fg": "#8A8A8A",
+     "bg": "#FFFFFF",
+     "size_class": "large",
+     "ratio": 3.45,
+     "threshold": 3.0,
+     "pass": true
+    },
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      404,
+      348,
+      446
+     ],
+     "height_pct": 4.2,
+     "fg": "#8A8A8A",
+     "bg": "#FFFFFF",
+     "size_class": "small",
+     "ratio": 3.45,
+     "threshold": 4.5,
+     "pass": false
+    },
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      529,
+      348,
+      571
+     ],
+     "height_pct": 4.2,
+     "fg": "#A9A9A9",
+     "bg": "#FFFFFF",
+     "size_class": "small",
+     "ratio": 2.35,
+     "threshold": 4.5,
+     "pass": false
+    },
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      668,
+      728,
+      758
+     ],
+     "height_pct": 9.0,
+     "fg": "#FFFFFF",
+     "bg": "#D2452B",
+     "size_class": "large",
+     "ratio": 4.54,
+     "threshold": 3.0,
+     "pass": true
+    },
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      793,
+      728,
+      883
+     ],
+     "height_pct": 9.0,
+     "fg": "#F2C200",
+     "bg": "#FFFFFF",
+     "size_class": "large",
+     "ratio": 1.68,
+     "threshold": 3.0,
+     "pass": false
+    },
+    {
+     "text": "Sample text 123",
+     "bbox": [
+      57,
+      904,
+      348,
+      946
+     ],
+     "height_pct": 4.2,
+     "fg": "#1B5E20",
+     "bg": "#E8F5E9",
+     "size_class": "small",
+     "ratio": 7.0,
+     "threshold": 4.5,
+     "pass": true
+    }
+   ]
+  },
+  {
+   "id": "textarea_5pct",
+   "kind": "text_area",
+   "file": "images/textarea_5pct.png",
+   "size": [
+    900,
+    600
+   ],
+   "lang": "en",
+   "langs": "en",
+   "text": "BIG SALE NOW ON",
+   "text_area_ratio": 0.0509,
+   "word_boxes": [
+    [
+     90,
+     192,
+     208,
+     242
+    ],
+    [
+     224,
+     192,
+     380,
+     242
+    ],
+    [
+     90,
+     302,
+     260,
+     352
+    ],
+    [
+     276,
+     302,
+     382,
+     352
+    ]
+   ],
+   "definition": "union of per-word ink boxes / image area"
+  },
+  {
+   "id": "textarea_25pct",
+   "kind": "text_area",
+   "file": "images/textarea_25pct.png",
+   "size": [
+    900,
+    600
+   ],
+   "lang": "en",
+   "langs": "en",
+   "text": "Fresh handmade bread baked every morning with local flour and plenty of love for the whole family to enjoy at home every day",
+   "text_area_ratio": 0.2468,
+   "word_boxes": [
+    [
+     40,
+     46,
+     179,
+     89
+    ],
+    [
+     192,
+     46,
+     467,
+     89
+    ],
+    [
+     481,
+     46,
+     629,
+     89
+    ],
+    [
+     644,
+     46,
+     800,
+     89
+    ],
+    [
+     40,
+     168,
+     178,
+     211
+    ],
+    [
+     191,
+     158,
+     410,
+     211
+    ],
+    [
+     424,
+     156,
+     533,
+     199
+    ],
+    [
+     547,
+     156,
+     664,
+     199
+    ],
+    [
+     40,
+     266,
+     161,
+     309
+    ],
+    [
+     174,
+     266,
+     271,
+     309
+    ],
+    [
+     285,
+     266,
+     443,
+     321
+    ],
+    [
+     457,
+     266,
+     511,
+     309
+    ],
+    [
+     523,
+     266,
+     626,
+     309
+    ],
+    [
+     640,
+     266,
+     714,
+     309
+    ],
+    [
+     40,
+     376,
+     123,
+     419
+    ],
+    [
+     137,
+     376,
+     290,
+     419
+    ],
+    [
+     304,
+     376,
+     459,
+     431
+    ],
+    [
+     473,
+     382,
+     525,
+     419
+    ],
+    [
+     539,
+     377,
+     676,
+     431
+    ],
+    [
+     40,
+     492,
+     90,
+     529
+    ],
+    [
+     103,
+     486,
+     250,
+     529
+    ],
+    [
+     264,
+     498,
+     402,
+     541
+    ],
+    [
+     416,
+     486,
+     508,
+     541
+    ]
+   ],
+   "definition": "union of per-word ink boxes / image area"
+  },
+  {
+   "id": "thumb_small_text",
+   "kind": "thumbnail",
+   "file": "images/thumb_small_text.png",
+   "size": [
+    1280,
+    720
+   ],
+   "smallest_size": "168x94",
+   "min_readable_px": 8,
+   "boxes": [
+    {
+     "text": "WIN BIG",
+     "bbox": [
+      140,
+      199,
+      1109,
+      369
+     ],
+     "height_pct": 23.61,
+     "px_at_168x94": 22.2,
+     "readable_at_168x94": true
+    },
+    {
+     "text": "Weekend only deal",
+     "bbox": [
+      140,
+      470,
+      1083,
+      571
+     ],
+     "height_pct": 14.03,
+     "px_at_168x94": 13.2,
+     "readable_at_168x94": true
+    },
+    {
+     "text": "Terms apply, see store for details",
+     "bbox": [
+      140,
+      653,
+      796,
+      692
+     ],
+     "height_pct": 5.42,
+     "px_at_168x94": 5.1,
+     "readable_at_168x94": false
+    }
+   ]
+  },
+  {
+   "id": "saliency_object",
+   "kind": "saliency",
+   "file": "images/saliency_object.png",
+   "size": [
+    800,
+    600
+   ],
+   "object": {
+    "shape": "circle",
+    "center": [
+     210,
+     390
+    ],
+    "radius": 60,
+    "center_pct": [
+     26.2,
+     65.0
+    ],
+    "color": "#FFF176",
+    "background": "#202020"
+   }
+  },
+  {
+   "id": "video_cut",
+   "kind": "video",
+   "file": "images/video_cut.mp4",
+   "size": [
+    270,
+    480
+   ],
+   "fps": 25,
+   "duration_s": 5.0,
+   "cuts_s": [
+    2.4
+   ],
+   "note": "solid blue to solid amber, hard cut"
+  }
+ ]
+}

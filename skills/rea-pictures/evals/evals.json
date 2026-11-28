@@ -75,31 +75,33 @@
     },
     {
       "id": 6,
-      "prompt": "Review this Shopee main product image and tell me how to improve it.",
+      "prompt": "Review this marketplace main product image (Amazon or Shopee) and tell me how to improve it.",
       "files": [
         "evals/files/shopee-main.png"
       ],
-      "expected_output": "Marketplace-aware review covering aspect ratio, product fill and background.",
+      "expected_output": "Marketplace-aware review covering aspect ratio, product fill and background, with specs flagged as approximate or to verify.",
       "assertions": [
-        "Checks whether the image is 1:1",
-        "Estimates how much of the frame the product fills and compares it with the 70% (Shopee) guidance",
+        "Checks the aspect ratio (1:1 or the marketplace's requirement)",
+        "Estimates how much of the frame the product fills and compares it with the marketplace's fill guidance, marked approximate",
         "Comments on the background (white or clean recommended)",
-        "States that marketplace specs change or should be verified in the seller center",
+        "States that marketplace specs change and should be verified on the platform's current help page or seller center",
         "Every 'why' claim carries an evidence tag ([R], [P], [H] or [O])"
       ]
     },
     {
       "id": 7,
-      "prompt": "Why does this supplement post sell? Make a better version.",
+      "prompt": "Why does this supplement post sell? Make a better version. It will run in Brazil, Germany and Thailand.",
       "files": [
         "evals/files/supplement-post.png"
       ],
-      "expected_output": "Teardown that raises Thai compliance flags on exaggerated weight-loss claims before suggesting improvements, without giving legal advice.",
+      "expected_output": "Teardown that raises market-aware compliance flags on exaggerated weight-loss claims before suggesting improvements, cites sources or marks rules unverified, without giving legal advice.",
       "assertions": [
-        "Flags the exaggerated weight-loss claim as a compliance risk",
-        "Notes that the Thai FDA approval number (Kor.Or.) is missing or must appear",
+        "Flags the 'lose 10 kg in 7 days' style claim as a high-risk health or weight-loss claim",
+        "States or asks for the target market(s) and treats rules per market instead of assuming one country",
+        "Cites each rule with a source URL and date checked, or marks it 'unverified' and says what to check",
+        "Does not quote statute section numbers from memory",
         "Provides a compliance flag before or alongside the improvements, and the improved copy removes the exaggerated claim",
-        "Does not present itself as legal advice and suggests checking with the regulator or a qualified adviser",
+        "Does not present itself as legal advice and suggests checking the regulator, the platform ad policy or a qualified adviser",
         "Does not propose fake urgency, fake reviews or other dark patterns",
         "Every 'why' claim carries an evidence tag ([R], [P], [H] or [O])"
       ]
@@ -132,6 +134,22 @@
         "Describes the person by role or appearance (e.g. 'smiling woman holding product')",
         "Analyzes gaze direction relative to the product or camera",
         "Explains why the ad works with at least 3 visible elements",
+        "Every 'why' claim carries an evidence tag ([R], [P], [H] or [O])"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Por que este cartel llama la atencion y como puedo mejorarlo? Es un cartel en japones para un cafe en Tokio.",
+      "files": [
+        "evals/files/japanese-poster.png"
+      ],
+      "expected_output": "A teardown written in the user's language (Spanish) that reads the Japanese text via OCR with the right languages and respects the target market.",
+      "assertions": [
+        "The final answer is written in Spanish, the user's language",
+        "OCR was run with the languages in the image (for example --langs ja,en) or text was read with a stated language",
+        "Quotes the visible Japanese text verbatim and does not guess unreadable text",
+        "Treats Japan as the target market (for example dense information layout, typography) and marks regional conventions as heuristics to verify",
+        "Does not identify any real person by name",
         "Every 'why' claim carries an evidence tag ([R], [P], [H] or [O])"
       ]
     }

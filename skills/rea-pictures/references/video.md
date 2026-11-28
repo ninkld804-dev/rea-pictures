@@ -25,7 +25,7 @@ Run `scripts/video_frames.py VIDEO` first. It extracts hook frames (0-3 s), scen
 Using only frames: can a viewer follow the message from on-screen text and visuals? Are captions present, readable and inside the safe zone? Mark anything that depends on audio as "not observable from frames".
 
 ## Pacing
-From the manifest: first cut time, cuts per 10 s, average shot length. Count on-screen words per second against the 5-10 TikTok guidance [P]; too few can be slow, too many unreadable. Pace norms by niche are [H].
+From the manifest: first cut time, cuts per 10 s, average shot length. Count on-screen words per second against the 5-10 TikTok guidance [P]; too few can be slow, too many unreadable. Pace norms by niche and market are [H].
 
 ## Payoff vs bait
 Does the content deliver what the hook promised, as far as the frames show? Flag a hook whose promise no later frame fulfils as bait (see compliance.md).

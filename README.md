@@ -2,7 +2,7 @@
 
 ![rea-pictures: pixel-art eye logo over a pale sky with clouds and pyramids](images/banner.png)
 
-An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, an optional market scan, and one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image.
+An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, thumbnails, posters and social posts. Parallel lens agents (six for images, an optional market scan, and one for video) work out why the picture grabs attention, why it uses its tone, colors and wording, and how to make a better version. Every claim is tied to something visible in the image. It works for any country, market and language: it asks for the target market, checks current local rules instead of hardcoding any one country's laws, and answers in the language you ask in.
 
 ## How it works
 | Lens | Model | Answers |
@@ -22,7 +22,7 @@ Measurement scripts (all optional) give the lenses hard numbers:
 | Script | Measures |
 |---|---|
 | `extract_palette.py` | dominant colors, brightness, saturation, best contrast |
-| `ocr_text.py` | Thai + English text boxes, text-area ratio (EasyOCR or Tesseract) |
+| `ocr_text.py` | multilingual OCR text boxes, text-area ratio (EasyOCR or Tesseract) |
 | `safe_zone_check.py` | text/CTA inside Meta, TikTok or YouTube Shorts UI zones |
 | `thumb_sim.py` | readability at thumbnail sizes, per-box WCAG contrast |
 | `saliency.py` | predicted attention hotspots (OpenCV) |
@@ -42,11 +42,11 @@ cursor/agents/         lens subagents for Cursor
 agents/                rea-* lens subagents, rea-video, rea-grader (model tiers set)
 skills/rea-pictures/
 ├── SKILL.md           main instructions
-├── references/        lenses, scoring rubric, platform specs, compliance, video, Thai market, color, persuasion
+├── references/        lenses, scoring rubric, platform specs, jurisdiction-neutral compliance, video, regional conventions, color and cultural notes, persuasion
 ├── scripts/           measurement scripts + requirements.txt
 ├── assets/            report template
 ├── examples/          filled example report
-└── evals/             evals.json (9 cases), trigger-queries.json (20), input files folder
+└── evals/             evals.json (10 cases), trigger-queries.json (23), input files folder
 ```
 
 ## Install
@@ -110,7 +110,7 @@ Zip the `skills/rea-pictures/` folder so the zip holds the `rea-pictures` folder
 ## Usage
 Attach an image and ask, for example: "Why does this ad work, why this color tone, and how can I make it better?" Questions can be in any language; the answer comes back in the language you asked in.
 
-To run the scripts on their own, start from the repo root. `requirements.txt` installs only Pillow and numpy. OCR also needs EasyOCR (`pip install easyocr`) or Tesseract with Thai data (`apt install tesseract-ocr tesseract-ocr-tha` plus `pip install pytesseract`). `saliency.py` needs `opencv-contrib-python`, and `video_frames.py` needs ffmpeg.
+To run the scripts on their own, start from the repo root. `requirements.txt` installs only Pillow and numpy. OCR also needs EasyOCR (`pip install easyocr`) or Tesseract with the language packs you need (for example `apt install tesseract-ocr tesseract-ocr-jpn` plus `pip install pytesseract`). Pass the languages in the image with `--langs`, for example `--langs en,ja` (default `en`). `saliency.py` needs `opencv-contrib-python`, and `video_frames.py` needs ffmpeg.
 ```
 pip install -r skills/rea-pictures/scripts/requirements.txt
 python skills/rea-pictures/scripts/ocr_text.py my-ad.png --out ocr.json

@@ -1,6 +1,6 @@
 # Persuasion levers
 
-Name a lever only if a specific element in the picture carries it. The Evidence column says how strong the support is: [R] research, [P] platform/industry guidance, [H] practitioner heuristic. Also tag your own observation [O] in reports.
+Levers vary in strength by culture and market; judge them against the target market. Name a lever only if a specific element in the picture carries it. The Evidence column says how strong the support is: [R] research, [P] platform/industry guidance, [H] practitioner heuristic. Also tag your own observation [O] in reports.
 
 | Lever | What carries it visually | Watch out | Evidence |
 |---|---|---|---|

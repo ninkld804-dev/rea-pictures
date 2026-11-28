@@ -67,6 +67,28 @@ def kmeans2(px, iters=10):
     return c[0], c[1]
 
 
+def pure_colors(px, c0, c1):
+    """Text and background colors without anti-aliasing blur.
+
+    Cluster means mix in blended edge pixels, which pulls the two colors
+    together and understates contrast on small text. The larger cluster is the
+    background (median color); the text color is the mean of the 20% of text
+    pixels farthest from the background.
+    """
+    d0 = ((px - c0) ** 2).sum(axis=1)
+    d1 = ((px - c1) ** 2).sum(axis=1)
+    lab = d1 < d0
+    if lab.all() or (~lab).all():
+        return c0, c1
+    bg_mask = lab if lab.sum() > (~lab).sum() else ~lab
+    bg = np.median(px[bg_mask], axis=0)
+    fg_px = px[~bg_mask]
+    dist = ((fg_px - bg) ** 2).sum(axis=1)
+    cut = np.quantile(dist, 0.8)
+    fg = fg_px[dist >= cut].mean(axis=0)
+    return fg, bg
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("image")
@@ -131,7 +153,7 @@ def main():
             if len(crop) > 20000:
                 crop = crop[np.random.default_rng(0).choice(len(crop), 20000, replace=False)]
             c0, c1 = kmeans2(crop)
-            cr = contrast_ratio(c0, c1)
+            cr = contrast_ratio(*pure_colors(crop, c0, c1))
             hp = b.get("height_pct", 100.0 * (y1 - y0) / H)
             thr = 3.0 if hp >= LARGE_PCT else 4.5
             px_small = (y1 - y0) * smallest_scale

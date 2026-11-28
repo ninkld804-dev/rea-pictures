@@ -18,7 +18,7 @@ Every "why" claim carries exactly one tag; untagged claims are dropped in the co
 Rule: [O] states what is visible; any "this works because..." needs [R], [P] or [H] next to it. Never present [H] as fact.
 
 ## Scroll-stop score (0-5), anchored
-Score what a viewer sees in about 1 second at feed size. Give the number plus the single biggest reason.
+Score what a viewer in the target market sees in about 1 second at feed size. Give the number plus the single biggest reason.
 - 0: no focal point; the eye has nowhere to land.
 - 1: a focal point exists but has low contrast, or sits in a UI danger zone (see platform-specs.md).
 - 2: a focal point is findable but competes with another element, or the message needs more than ~3 s.

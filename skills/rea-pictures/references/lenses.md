@@ -1,7 +1,7 @@
 # Lens checklists
 
 ## Contents
-A. Inventory | B. Attention & composition | C. Color & tone | D. Copy & message | E. Psychology & audience | F. Weakness & improvement | H. Video hook & pacing
+A. Inventory | B. Attention & composition | C. Color & tone | D. Copy & message | E. Psychology & audience | F. Weakness & improvement | G. Market scan | H. Video hook & pacing
 
 Paste the matching section into each worker brief. Every answer must point to a visible element or a measured fact.
 
@@ -31,7 +31,7 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - Palette type: monochrome, analogous, complementary, accent-on-neutral, rainbow.
 - Temperature, saturation, brightness (use measured facts), lighting (hard/soft, high-key/low-key).
 - Mood words (max 3) and what creates each.
-- Why this tone: category convention (e.g. food = warm/saturated, finance = blue/clean, luxury = dark/low-saturation/gold, kids = bright primaries), platform norm, audience age/culture. See color-tone.md.
+- Why this tone: category convention (e.g. food = warm/saturated, finance = blue/clean, luxury = dark/low-saturation/gold, kids = bright primaries), platform norm, audience age/culture of the target market. See color-tone.md (cultural context notes) and regional-conventions.md.
 - Does the tone match the price point and promise? Note any mismatch.
 - Palette: use extract_palette.py output for hex, shares and contrast.
 
@@ -40,7 +40,7 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - Value proposition: is the benefit clear within 3 seconds?
 - CTA: wording, position, visual weight; is there exactly one?
 - Hierarchy: headline, then sub, then details; count of text blocks (more than 3 = clutter risk).
-- Typography: font personality vs brand; legibility on mobile; Thai text line-break and tone-mark clipping.
+- Typography: font personality vs brand; legibility on mobile; script-specific issues in the target language (line breaks, diacritics or tone-mark clipping, right-to-left order).
 - Name the copy structure (AIDA, PAS, Before-After-Bridge, or none; do not force a fit).
 - Text share: compare text_area_ratio from ocr_text.py with Meta's guidance that under 20% text tends to perform better [P]; guide, not a rule.
 - Per-box contrast from thumb_sim.py: flag boxes under 4.5:1 (normal) or 3:1 (large).
@@ -55,11 +55,16 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - Why this audience stops and acts now (or why they wouldn't).
 
 ## F. Weakness & improvement (sonnet)
-- Run compliance.md first: flag risks before proposing any fix. No dark patterns (fake countdowns, fake scarcity, fake reviews, disguised ads, bait hooks).
+- Run compliance.md first for the target market (ask if unknown): flag risks before proposing any fix; cite sources or mark rules unverified. No dark patterns (fake countdowns, fake scarcity, fake reviews, disguised ads, bait hooks).
 - Rank weak spots: clutter, low contrast (< 4.5:1 for small text), unclear CTA, competing focal points, off-brand tone, unreadable on mobile, platform crop cuts key element, overused stock look.
 - 3-5 improvements, each: WHAT to change, WHERE, WHY (principle), EXPECTED EFFECT (e.g. "faster read", "higher CTR"). At least one for attention, one for tone, one for copy.
 - One A/B test idea that changes a single variable.
 - Include alt text (1-2 sentences) for the improved version.
+
+## G. Market scan (haiku + web), optional
+- Only when the user asks about competitors or the market. Confirm the target market and language first.
+- Find 3-5 current visuals in the same niche and market; list what they share (layout, palette, copy, badges).
+- Verify each convention from regional-conventions.md and the cultural notes in color-tone.md against those examples: "confirmed", "mixed" or "not seen". Do not present unverified [H] items as fact.
 
 ## H. Video hook & pacing (sonnet), video files only
 Follow video.md: run video_frames.py first, check the hook window (0-1 s, by 3 s), brand timing (2 s / 5 s), sound-off test, pacing and payoff vs bait. Answer from frames and manifest only; audio is "not observable from frames".
