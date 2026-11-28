@@ -12,10 +12,15 @@ import colorsys
 import json
 import sys
 
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     from PIL import Image
+    import numpy as np
 except ImportError:
-    sys.exit("ERROR: Pillow is not installed. Run: pip install pillow")
+    sys.exit("ERROR: Pillow and numpy are required. Run: pip install pillow numpy")
+from _common import load_image
 
 
 def rel_luminance(rgb):
@@ -32,23 +37,33 @@ def contrast(a, b):
 
 
 def analyze(path, n_colors):
-    try:
-        img = Image.open(path).convert("RGB")
-    except FileNotFoundError:
-        sys.exit(f"ERROR: file not found: {path}")
-    except Exception as e:  # unreadable / not an image
-        sys.exit(f"ERROR: cannot open image {path}: {e}")
-
-    width, height = img.size
-    small = img.copy()
+    ld = load_image(path)
+    small = ld.img.copy()
     small.thumbnail((200, 200))
-    getter = getattr(small, "get_flattened_data", small.getdata)
-    pixels = list(getter())
+    visible = None
+    if ld.has_alpha:
+        al = Image.fromarray(ld.alpha).resize(small.size, Image.BILINEAR)
+        visible = np.asarray(al) > 0  # fully transparent pixels are excluded
+        if not visible.any():
+            return {"size": ld.size_str, "aspect_ratio": round(ld.orig_w / ld.orig_h, 3),
+                    "analysis_scale": ld.analysis_scale, "dominant_colors": [],
+                    "mean_brightness": None, "mean_saturation": None, "warm_share_of_chromatic": None,
+                    "best_contrast": {"ratio": 0.0, "pair": [None, None]},
+                    "note": "image is fully transparent; no colors to report"}
+        arr = np.asarray(small).copy()
+        arr[~visible] = arr[visible].mean(axis=0).astype(np.uint8)
+        small = Image.fromarray(arr)
+    width, height = ld.orig_w, ld.orig_h
+    flat = np.asarray(small).reshape(-1, 3)
+    vis_flat = visible.reshape(-1) if visible is not None else np.ones(len(flat), dtype=bool)
+    pixels = [tuple(int(c) for c in p) for p in flat[vis_flat]]
     total = len(pixels)
 
     q = small.quantize(colors=n_colors, method=Image.Quantize.FASTOCTREE)
     pal = q.getpalette()
-    counts = sorted(q.getcolors(), reverse=True)
+    idx_arr = np.asarray(q).reshape(-1)[vis_flat]
+    cnt = np.bincount(idx_arr, minlength=len(pal) // 3)
+    counts = sorted(((int(c), i) for i, c in enumerate(cnt) if c > 0), reverse=True)
     colors = []
     for count, idx in counts:
         rgb = tuple(pal[idx * 3: idx * 3 + 3])
@@ -79,12 +94,15 @@ def analyze(path, n_colors):
     return {
         "size": f"{width}x{height}",
         "aspect_ratio": round(width / height, 3),
+        "analysis_scale": ld.analysis_scale,
         "dominant_colors": [{k: v for k, v in c.items() if k != "rgb"} for c in colors],
         "mean_brightness": round(bright / total, 3),
         "mean_saturation": round(sat / total, 3),
         "warm_share_of_chromatic": round(warm / chromatic, 3) if chromatic else None,
         "best_contrast": {"ratio": round(best[0], 2), "pair": [best[1], best[2]]},
-        "note": "brightness/saturation 0-1; contrast >=4.5 small text, >=3 large text (WCAG)",
+        "note": "brightness/saturation 0-1; contrast >=4.5 small text, >=3 large text (WCAG)"
+                + ("; transparent pixels excluded from counts, semi-transparent ones composited on white"
+                   if ld.has_alpha else ""),
     }
 
 
@@ -103,10 +121,18 @@ def main():
     print(f"Size {r['size']} (ratio {r['aspect_ratio']})")
     for c in r["dominant_colors"]:
         print(f"  {c['hex']}  {c['share'] * 100:5.1f}%")
-    print(f"Brightness {r['mean_brightness']}  Saturation {r['mean_saturation']}  "
-          f"Warm share {r['warm_share_of_chromatic']}")
+    if r.get("mean_brightness") is not None:
+        print(f"Brightness {r['mean_brightness']}  Saturation {r['mean_saturation']}  "
+              f"Warm share {r['warm_share_of_chromatic']}")
     bc = r["best_contrast"]
-    print(f"Best contrast {bc['ratio']}:1 ({bc['pair'][0]} on {bc['pair'][1]})")
+    if r.get("mean_brightness") is None:
+        print(r.get("note", ""))
+    elif bc["pair"][0] is None:
+        print("Best contrast n/a (single color)")
+    else:
+        print(f"Best contrast {bc['ratio']}:1 ({bc['pair'][0]} on {bc['pair'][1]})")
+    if r["analysis_scale"] != 1.0:
+        print(f"(analyzed at {r['analysis_scale']}x scale)")
 
 
 if __name__ == "__main__":

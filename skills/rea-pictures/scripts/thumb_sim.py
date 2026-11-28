@@ -12,8 +12,10 @@ smallest size as likely unreadable. Requires Pillow and numpy.
 """
 import argparse
 import json
+import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     from PIL import Image
 except ImportError:
@@ -22,6 +24,7 @@ try:
     import numpy as np
 except ImportError:
     sys.exit("ERROR: numpy is not installed. Run: pip install numpy")
+from _common import load_boxes, load_image
 
 MIN_PX = 8
 LARGE_PCT = 5.0
@@ -98,13 +101,11 @@ def main():
     p.add_argument("--json", action="store_true", help="print JSON summary")
     a = p.parse_args()
     sizes = parse_sizes(a.sizes)
-    try:
-        img = Image.open(a.image).convert("RGB")
-    except FileNotFoundError:
-        sys.exit(f"ERROR: file not found: {a.image}")
-    except Exception as e:
-        sys.exit(f"ERROR: cannot open image {a.image}: {e}")
-    W, H = img.size
+    if a.sheet and not os.path.isdir(os.path.dirname(os.path.abspath(a.sheet))):
+        sys.exit(f"ERROR: sheet directory does not exist: {os.path.dirname(os.path.abspath(a.sheet))}")
+    ld = load_image(a.image)
+    img = ld.img
+    W, H = ld.orig_w, ld.orig_h
 
     thumbs = []
     for w, h in sizes:
@@ -127,34 +128,32 @@ def main():
             sys.exit(f"ERROR: cannot save sheet {a.sheet}: {e}")
 
     smallest_scale = min(s for _, s, _ in thumbs)
-    result = {"image": a.image, "size": f"{W}x{H}",
+    result = {"image": a.image, "size": f"{W}x{H}", "analysis_scale": ld.analysis_scale,
               "sizes": [f"{w}x{h}" for (w, h), _, _ in thumbs], "boxes": []}
     if a.sheet:
         result["sheet"] = a.sheet
 
-    if a.boxes:
-        try:
-            with open(a.boxes, encoding="utf-8") as f:
-                data = json.load(f)
-        except FileNotFoundError:
-            sys.exit(f"ERROR: boxes file not found: {a.boxes}")
-        except (OSError, json.JSONDecodeError) as e:
-            sys.exit(f"ERROR: cannot read boxes JSON {a.boxes}: {e}")
-        boxes = data.get("boxes") if isinstance(data, dict) else None
-        if not isinstance(boxes, list):
-            sys.exit('ERROR: boxes JSON must have a "boxes" list (output of ocr_text.py)')
+    if not a.boxes:
+        result["note"] = "no text boxes given: contrast not checked (run ocr_text.py --out and pass --boxes)"
+    else:
+        boxes, skipped, total = load_boxes(a.boxes, W, H)
+        if skipped:
+            result["skipped_boxes"] = skipped
+        if not boxes:
+            result["note"] = (f"no valid text boxes in {a.boxes} ({skipped} of {total} skipped): "
+                              "contrast not checked")
         arr = np.asarray(img, dtype=float)
         for b in boxes:
-            x0, y0, x1, y1 = (int(v) for v in b["bbox"])
-            x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
-            if x1 <= x0 or y1 <= y0:
-                continue
-            crop = arr[y0:y1, x0:x1].reshape(-1, 3)
+            x0, y0, x1, y1 = b["bbox"]
+            ax0, ay0, ax1, ay1 = ld.to_analysis(b["bbox"])
+            if ax1 <= ax0 or ay1 <= ay0:
+                ax0, ay0, ax1, ay1 = max(0, ax0), max(0, ay0), ax0 + 1, ay0 + 1
+            crop = arr[ay0:ay1, ax0:ax1].reshape(-1, 3)
             if len(crop) > 20000:
                 crop = crop[np.random.default_rng(0).choice(len(crop), 20000, replace=False)]
             c0, c1 = kmeans2(crop)
             cr = contrast_ratio(*pure_colors(crop, c0, c1))
-            hp = b.get("height_pct", 100.0 * (y1 - y0) / H)
+            hp = b["height_pct"]
             thr = 3.0 if hp >= LARGE_PCT else 4.5
             px_small = (y1 - y0) * smallest_scale
             result["boxes"].append({
@@ -170,6 +169,8 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
     print(f"Image {W}x{H}; sizes: {', '.join(result['sizes'])}")
+    if "note" in result:
+        print(f"NOTE: {result['note']}")
     if a.sheet:
         print(f"Contact sheet saved to {a.sheet} (review it visually)")
     for b in result["boxes"]:

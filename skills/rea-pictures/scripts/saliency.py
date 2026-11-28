@@ -14,8 +14,10 @@ Predicted attention (spectral model), not measured eye-tracking.
 """
 import argparse
 import json
+import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import numpy as np
 except ImportError:
@@ -27,6 +29,8 @@ except (ImportError, AttributeError):
     sys.stderr.write("ERROR: OpenCV with the saliency module is missing. "
                      "Run: pip install opencv-contrib-python-headless\n")
     sys.exit(2)
+
+from _common import load_boxes, load_image
 
 CAVEAT = "Predicted attention (spectral model), not measured eye-tracking."
 
@@ -40,58 +44,60 @@ def main():
     p.add_argument("--json", action="store_true", help="print JSON")
     a = p.parse_args()
 
-    img = cv2.imread(a.image)
-    if img is None:
-        sys.exit(f"ERROR: cannot read image: {a.image}")
+    if a.overlay and not os.path.isdir(os.path.dirname(os.path.abspath(a.overlay))):
+        sys.exit(f"ERROR: overlay directory does not exist: {os.path.dirname(os.path.abspath(a.overlay))}")
+    ld = load_image(a.image)  # same loader as the other scripts: EXIF-oriented, alpha on white
+    rgb = np.asarray(ld.img)
+    img = np.ascontiguousarray(rgb[:, :, ::-1])  # BGR for OpenCV
     H, W = img.shape[:2]
+    flat_input = float(rgb.std()) < 1.0 or min(H, W) < 8
 
-    if a.model == "spectral":
-        sal = cv2.saliency.StaticSaliencySpectralResidual_create()
-    else:
-        sal = cv2.saliency.StaticSaliencyFineGrained_create()
-    ok, m = sal.computeSaliency(img)
-    if not ok:
-        sys.exit("ERROR: saliency computation failed")
-    m = m.astype(np.float64)
-    m = m - m.min()
+    m = np.zeros((H, W), dtype=np.float64)
+    if not flat_input:
+        if a.model == "spectral":
+            sal = cv2.saliency.StaticSaliencySpectralResidual_create()
+        else:
+            sal = cv2.saliency.StaticSaliencyFineGrained_create()
+        ok, m = sal.computeSaliency(img)
+        if not ok:
+            sys.exit("ERROR: saliency computation failed")
+        m = m.astype(np.float64)
+        m = m - m.min()
     total = m.sum()
-    if total <= 0:
-        sys.exit("ERROR: saliency map is empty (flat image?)")
+    # A near-flat saliency map has no meaningful peaks (only border artefacts).
+    no_hotspot = flat_input or total <= 0 or float(m.std() / (m.max() + 1e-12)) < 0.05
 
-    thr = np.percentile(m, 90)
-    binary = (m >= thr).astype(np.uint8)
-    n, labels, stats, cents = cv2.connectedComponentsWithStats(binary, connectivity=8)
     comps = []
-    for i in range(1, n):
-        mass = m[labels == i].sum()
-        comps.append((mass, cents[i]))
-    comps.sort(key=lambda t: -t[0])
+    if not no_hotspot:
+        thr = np.percentile(m, 90)
+        binary = (m >= thr).astype(np.uint8)
+        n, labels, stats, cents = cv2.connectedComponentsWithStats(binary, connectivity=8)
+        for i in range(1, n):
+            mass = m[labels == i].sum()
+            comps.append((mass, cents[i]))
+        comps.sort(key=lambda t: -t[0])
     hotspots = [{"x_pct": round(100 * c[0] / W, 1), "y_pct": round(100 * c[1] / H, 1),
                  "saliency_share": round(float(mass / total), 4)} for mass, c in comps[:3]]
 
     caveat = CAVEAT if a.model == "spectral" else CAVEAT.replace("spectral", a.model)
-    result = {"image": a.image, "model": a.model, "hotspots": hotspots, "caveat": caveat}
+    result = {"image": a.image, "model": a.model, "size": ld.size_str,
+              "analysis_scale": ld.analysis_scale, "hotspots": hotspots, "caveat": caveat}
+    if no_hotspot:
+        result["note"] = "no clear hotspot (flat or near-uniform image)"
 
     if a.boxes:
-        try:
-            with open(a.boxes, encoding="utf-8") as f:
-                data = json.load(f)
-        except FileNotFoundError:
-            sys.exit(f"ERROR: boxes file not found: {a.boxes}")
-        except (OSError, json.JSONDecodeError) as e:
-            sys.exit(f"ERROR: cannot read boxes JSON {a.boxes}: {e}")
-        boxes = data.get("boxes") if isinstance(data, dict) else None
-        if not isinstance(boxes, list):
-            sys.exit('ERROR: boxes JSON must have a "boxes" list (output of ocr_text.py)')
+        boxes, skipped, _ = load_boxes(a.boxes, ld.orig_w, ld.orig_h)
+        if skipped:
+            result["skipped_boxes"] = skipped
         mask = np.zeros((H, W), dtype=bool)
         for b in boxes:
-            x0, y0, x1, y1 = (int(v) for v in b["bbox"])
-            mask[max(0, y0):max(0, y1), max(0, x0):max(0, x1)] = True
-        result["text_saliency_share"] = round(float(m[mask].sum() / total), 4)
+            x0, y0, x1, y1 = ld.to_analysis(b["bbox"])
+            mask[y0:y1, x0:x1] = True
+        result["text_saliency_share"] = round(float(m[mask].sum() / total), 4) if total > 0 else 0.0
         result["text_area_share"] = round(float(mask.mean()), 4)
 
     if a.overlay:
-        norm = cv2.normalize(m, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        norm = (cv2.normalize(m, None, 0, 255, cv2.NORM_MINMAX) if not no_hotspot else np.zeros((H, W))).astype(np.uint8)
         heat = cv2.applyColorMap(norm, cv2.COLORMAP_JET)
         out = cv2.addWeighted(heat, 0.4, img, 0.6, 0)
         if not cv2.imwrite(a.overlay, out):
@@ -102,6 +108,8 @@ def main():
         print(json.dumps(result, indent=2))
         return
     print(f"Model {a.model}; top hotspots (x%, y%, share of saliency):")
+    if no_hotspot:
+        print("  no clear hotspot (flat or near-uniform image)")
     for i, h in enumerate(hotspots, 1):
         print(f"  {i}. ({h['x_pct']}%, {h['y_pct']}%)  {h['saliency_share'] * 100:.1f}%")
     if "text_saliency_share" in result:

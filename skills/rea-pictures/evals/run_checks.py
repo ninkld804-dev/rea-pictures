@@ -104,7 +104,7 @@ def ocr_engine_state():
     if importlib.util.find_spec("easyocr"):
         return "easyocr", None
     if importlib.util.find_spec("pytesseract") and shutil.which("tesseract"):
-        r = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True)
+        r = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True, timeout=30)
         langs = {l.strip() for l in (r.stdout + r.stderr).splitlines()[1:] if l.strip()}
         return "pytesseract", langs
     return None, None
@@ -322,6 +322,11 @@ def main():
         sys.exit("ERROR: ground_truth.json missing. Run: python evals/fixtures/make_fixtures.py")
     with open(gt_path, encoding="utf-8") as f:
         gt = json.load(f)
+
+    if a.only and not any(a.only in fx["id"] for fx in gt["fixtures"]):
+        valid = ", ".join(sorted({fx["id"] for fx in gt["fixtures"]}))
+        sys.stderr.write(f"ERROR: unknown check '{a.only}' matches no fixture id. Valid names: {valid}\n")
+        sys.exit(2)
 
     tmp_ctx = None
     if a.keep:

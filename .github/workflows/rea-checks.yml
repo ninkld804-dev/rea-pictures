@@ -4,10 +4,16 @@ on:
   push:
   pull_request:
 
+# Least privilege: the checks only need to read the repository.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
+      # Hardening suggestion: pin third-party actions to a full commit SHA
+      # (uses: actions/checkout@<40-char-sha> # v4) so a moved tag cannot change what runs.
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -34,6 +40,8 @@ jobs:
       - name: Run script checks on fixtures
         run: python skills/rea-pictures/evals/run_checks.py
 
+      - name: Run regression tests
+        run: python skills/rea-pictures/evals/test_regressions.py
 
       - name: Check example report
         run: python skills/rea-pictures/evals/check_report.py skills/rea-pictures/examples/example-report.md

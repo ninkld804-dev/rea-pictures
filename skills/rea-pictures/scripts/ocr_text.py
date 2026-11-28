@@ -12,21 +12,27 @@ Summary: engine, word_count, text_area_ratio, smallest_text_height_pct,
 low_confidence_count and a "heavy_text" flag when text covers > 20% of the image.
 Engines: easyocr (pip install easyocr), fallback pytesseract
 (apt install tesseract-ocr tesseract-ocr-<lang> && pip install pytesseract).
-Exit code 2 if no OCR engine is available. --out writes the JSON that
+Exit code 2 if no OCR engine is available. If EasyOCR is installed but fails at
+runtime, pytesseract is used instead and the reason is stored in summary.fallback_reason.
+NOTE: EasyOCR downloads its language models from the internet on the first run
+(cached under ~/.EasyOCR afterwards). Images are auto-rotated by EXIF and, above
+3000 px on the long side, downscaled for OCR; reported coordinates are always in
+original pixels. --out writes the JSON that
 safe_zone_check.py, thumb_sim.py and saliency.py read via --boxes.
 """
 import argparse
 import json
+import os
 import sys
 
-try:
-    from PIL import Image
-except ImportError:
-    sys.exit("ERROR: Pillow is not installed. Run: pip install pillow")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import numpy as np
 except ImportError:
     sys.exit("ERROR: numpy is not installed. Run: pip install numpy")
+from _common import load_image
+
+OCR_MAX_SIDE = 3000  # larger images are downscaled for OCR; boxes are scaled back
 
 CONF_MIN = 0.5
 HEAVY_RATIO = 0.20
@@ -37,24 +43,25 @@ LANG_TESS = {
 }
 
 
-def run_easyocr(path, langs):
+def run_easyocr(arr, langs):
+    """Returns (boxes, None), (None, None) when easyocr is not installed, or (None, reason) on failure."""
     try:
         import easyocr
     except ImportError:
-        return None
+        return None, None
     try:
         # easyocr uses its own codes for Chinese
-        easy = [{"zh": "ch_sim", "zh-cn": "ch_sim", "zh-tw": "ch_tra"}.get(l.lower(), l) for l in langs]
+        easy = [{"zh": "ch_sim", "zh-cn": "ch_sim", "zh-tw": "ch_tra"}.get(l, l) for l in langs]
         reader = easyocr.Reader(easy, gpu=False)
-        res = reader.readtext(path)
+        res = reader.readtext(arr)
     except Exception as e:
-        sys.exit(f"ERROR: easyocr failed: {e}")
+        return None, f"easyocr failed: {type(e).__name__}: {str(e).strip()[:200]}"
     boxes = []
     for pts, text, conf in res:
         xs = [p[0] for p in pts]
         ys = [p[1] for p in pts]
         boxes.append((str(text), float(conf), [min(xs), min(ys), max(xs), max(ys)]))
-    return boxes
+    return boxes, None
 
 
 def run_tesseract(img, langs):
@@ -119,33 +126,34 @@ def ink_boxes(gray, x0, y0, x1, y1, ink_delta=40.0, gap_frac=0.25):
 
 
 def analyze(path, langs):
-    try:
-        img = Image.open(path).convert("RGB")
-    except FileNotFoundError:
-        sys.exit(f"ERROR: file not found: {path}")
-    except Exception as e:
-        sys.exit(f"ERROR: cannot open image {path}: {e}")
-    W, H = img.size
+    ld = load_image(path, max_side=OCR_MAX_SIDE)
+    img = ld.img
+    W, H = ld.orig_w, ld.orig_h
+    aW, aH = img.size
 
     engine = "easyocr"
-    raw = run_easyocr(path, langs)
+    fallback_reason = None
+    raw, fallback_reason = run_easyocr(np.asarray(img), langs)
     if raw is None:
         engine = "pytesseract"
         raw = run_tesseract(img, langs)
-    if raw is None:
-        _no_engine()
+        if raw is None:
+            _no_engine(fallback_reason)
 
-    gray = np.asarray(img.convert("L"), dtype=float)
-    mask = np.zeros((H, W), dtype=bool)
+    gray = np.asarray(img.convert("L"), dtype=np.float32)
+    mask = np.zeros((aH, aW), dtype=bool)
     boxes = []
     low = 0
     for text, conf, bb in raw:
-        x0, y0 = max(0, int(round(bb[0]))), max(0, int(round(bb[1])))
-        x1, y1 = min(W, int(round(bb[2]))), min(H, int(round(bb[3])))
+        ax0, ay0 = max(0, int(round(bb[0]))), max(0, int(round(bb[1])))
+        ax1, ay1 = min(aW, int(round(bb[2]))), min(aH, int(round(bb[3])))
+        if ax1 <= ax0 or ay1 <= ay0:
+            continue
+        for wx0, wy0, wx1, wy1 in ink_boxes(gray, ax0, ay0, ax1, ay1):
+            mask[wy0:wy1, wx0:wx1] = True
+        x0, y0, x1, y1 = ld.to_orig([ax0, ay0, ax1, ay1])
         if x1 <= x0 or y1 <= y0:
             continue
-        for wx0, wy0, wx1, wy1 in ink_boxes(gray, x0, y0, x1, y1):
-            mask[wy0:wy1, wx0:wx1] = True
         hp = y1 - y0
         unreadable = conf < CONF_MIN
         low += unreadable
@@ -156,7 +164,7 @@ def analyze(path, langs):
             "height_px": hp,
             "height_pct": round(100.0 * hp / H, 2),
         })
-    ratio = float(mask.sum()) / (W * H)
+    ratio = float(mask.sum()) / (aW * aH)
     summary = {
         "engine": engine,
         "word_count": sum(len(b["text"].split()) for b in boxes if b["text"] != "[unreadable]"),
@@ -165,32 +173,43 @@ def analyze(path, langs):
         "low_confidence_count": low,
         "flags": [],
     }
+    if fallback_reason:
+        summary["fallback_reason"] = fallback_reason
+        summary["flags"].append("easyocr_fallback")
+    if ld.has_alpha:
+        summary["note_alpha"] = "transparency composited on white before OCR"
     if engine == "easyocr" and "th" in [l.lower() for l in langs] and len(langs) > 1:
         summary["flags"].append("latin_case_unreliable")
         summary["case_note"] = "EasyOCR's Thai model returns Latin letters in lowercase; check capitalization by eye"
     if ratio > HEAVY_RATIO:
         summary["flags"].append("heavy_text")
         summary["note"] = "Meta: images with less than 20% text perform better"
-    return {"image": path, "size": f"{W}x{H}", "summary": summary, "boxes": boxes}
+    return {"image": path, "size": f"{W}x{H}", "analysis_scale": ld.analysis_scale, "summary": summary, "boxes": boxes}
 
 
-def _no_engine():
-    sys.stderr.write("ERROR: no OCR engine available. Install one of:\n"
+def _no_engine(reason=None):
+    sys.stderr.write("ERROR: no OCR engine available" + (f" ({reason})" if reason else "") + ". Install one of:\n"
                      "  pip install easyocr\n"
                      "  apt install tesseract-ocr tesseract-ocr-<lang> && pip install pytesseract\n")
     sys.exit(2)
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0],
+                                epilog="EasyOCR downloads its language models from the internet on first run "
+                                       "(cached afterwards). Falls back to pytesseract if EasyOCR fails.")
     p.add_argument("image")
     p.add_argument("--langs", default="en", help="comma list of easyocr codes for the languages in the image, e.g. en,ja or th,en (default en)")
     p.add_argument("--json", action="store_true", help="print full JSON")
     p.add_argument("--out", help="write full JSON to this file")
     a = p.parse_args()
-    langs = [l.strip() for l in a.langs.split(",") if l.strip()]
+    langs = [l.strip().lower() for l in a.langs.split(",") if l.strip()]
     if not langs:
         sys.exit("ERROR: --langs must not be empty")
+    if a.out:
+        out_dir = os.path.dirname(os.path.abspath(a.out))
+        if not os.path.isdir(out_dir):
+            sys.exit(f"ERROR: output directory does not exist: {out_dir}")
     r = analyze(a.image, langs)
     if a.out:
         try:
@@ -205,7 +224,7 @@ def main():
     print(f"Engine {s['engine']}  size {r['size']}  boxes {len(r['boxes'])}  words {s['word_count']}")
     print(f"Text area {s['text_area_ratio'] * 100:.1f}%  smallest text {s['smallest_text_height_pct']}% of height  "
           f"low-confidence {s['low_confidence_count']}")
-    notes = {"heavy_text": s.get("note", ""), "latin_case_unreliable": s.get("case_note", "")}
+    notes = {"easyocr_fallback": s.get("fallback_reason", ""), "heavy_text": s.get("note", ""), "latin_case_unreliable": s.get("case_note", "")}
     for f in s["flags"]:
         print(f"FLAG {f}: {notes.get(f, '')}")
     for b in r["boxes"]:

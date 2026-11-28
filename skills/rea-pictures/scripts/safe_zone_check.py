@@ -11,12 +11,15 @@ overlaps a danger zone, with the share of the box inside the zone. Without
 """
 import argparse
 import json
+import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     from PIL import Image, ImageDraw
 except ImportError:
     sys.exit("ERROR: Pillow is not installed. Run: pip install pillow")
+from _common import load_boxes, load_image
 
 # top/bottom/left/right = fraction of the dimension covered by UI.
 PLATFORMS = {
@@ -62,20 +65,6 @@ def overlap_area(a, b):
     return max(0, w) * max(0, h)
 
 
-def load_boxes(path):
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except FileNotFoundError:
-        sys.exit(f"ERROR: boxes file not found: {path}")
-    except (OSError, json.JSONDecodeError) as e:
-        sys.exit(f"ERROR: cannot read boxes JSON {path}: {e}")
-    boxes = data.get("boxes") if isinstance(data, dict) else None
-    if not isinstance(boxes, list) or any("bbox" not in b for b in boxes):
-        sys.exit('ERROR: boxes JSON must have a "boxes" list with "bbox" entries (output of ocr_text.py)')
-    return boxes
-
-
 def print_list():
     for name, p in PLATFORMS.items():
         print(f"{name}  [{p['source']}]")
@@ -102,13 +91,10 @@ def main():
     if a.platform not in PLATFORMS:
         sys.exit(f"ERROR: unknown platform '{a.platform}'. Choose from: {', '.join(PLATFORMS)}")
     plat = PLATFORMS[a.platform]
-    try:
-        img = Image.open(a.image).convert("RGB")
-    except FileNotFoundError:
-        sys.exit(f"ERROR: file not found: {a.image}")
-    except Exception as e:
-        sys.exit(f"ERROR: cannot open image {a.image}: {e}")
-    W, H = img.size
+    if a.overlay and not os.path.isdir(os.path.dirname(os.path.abspath(a.overlay))):
+        sys.exit(f"ERROR: overlay directory does not exist: {os.path.dirname(os.path.abspath(a.overlay))}")
+    ld = load_image(a.image)
+    W, H = ld.orig_w, ld.orig_h
     fx0, fy0, fx1, fy1 = 0, 0, W, H
     if a.frame:
         try:
@@ -125,7 +111,7 @@ def main():
               + ("" if a.frame else " If this is a phone screenshot, pass --frame with the video area."))
 
     zones = {n: [z[0] + fx0, z[1] + fy0, z[2] + fx0, z[3] + fy0] for n, z in zones_px(plat, FW, FH).items()}
-    boxes = load_boxes(a.boxes) if a.boxes else []
+    boxes = load_boxes(a.boxes, W, H)[0] if a.boxes else []
     if a.frame:
         inside = [b for b in boxes if overlap_area(b["bbox"], [fx0, fy0, fx1, fy1]) > 0]
         if len(inside) < len(boxes):
@@ -149,17 +135,18 @@ def main():
             print(f"  '{b.get('text', '')}' {b['bbox']}: {zs}")
 
     if a.overlay:
-        base = img.convert("RGBA")
+        k = ld.scale  # overlay is drawn at analysis size (long side <= 4000 px)
+        base = ld.img.convert("RGBA")
         layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
         for z in zones.values():
-            d.rectangle(z, fill=(255, 0, 0, 90))
+            d.rectangle([v * k for v in z], fill=(255, 0, 0, 90))
         out = Image.alpha_composite(base, layer)
         d = ImageDraw.Draw(out)
         hit_ids = {id(b) for b, _ in hits}
         for b in boxes:
-            d.rectangle(b["bbox"], outline=(255, 255, 0, 255) if id(b) in hit_ids else (0, 255, 0, 255),
-                        width=max(2, W // 400))
+            d.rectangle([v * k for v in b["bbox"]], outline=(255, 255, 0, 255) if id(b) in hit_ids else (0, 255, 0, 255),
+                        width=max(2, base.size[0] // 400))
         try:
             out.convert("RGB").save(a.overlay)
         except Exception as e:
