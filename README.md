@@ -117,5 +117,40 @@ python skills/rea-pictures/scripts/ocr_text.py my-ad.png --out ocr.json
 python skills/rea-pictures/scripts/safe_zone_check.py my-ad.png --platform meta-stories-reels --boxes ocr.json --overlay zones.png
 ```
 
+## Testing
+
+Last run: 2026-11-28, version 1.3.0, on Linux with Tesseract OCR. GitHub Actions runs the same checks on every push and pull request (`.github/workflows/rea-checks.yml`).
+
+### What is tested and the results
+
+The scripts run on 21 synthetic images and one video in `skills/rea-pictures/evals/fixtures/`. Code generated them, so every answer (text, colors, positions, contrast) is known exactly. `run_checks.py` compares each script's output to that ground truth. None of these checks uses an LLM.
+
+| Check | Cases | Pass rule | Result |
+|---|---|---|---|
+| OCR (`ocr_text.py`) | 10: English (large and small, low contrast), Spanish, Vietnamese, Japanese, Chinese, Arabic, Thai, English+Japanese, English+Thai | Character error rate at most 10% for Latin scripts and 25% for others (spaces ignored) | 10/10. Error is 0% on 8 cases, 7.1% on Japanese and 5.3% on English+Japanese |
+| Palette (`extract_palette.py`) | 3 images with 2, 3 and 5 known colors | Each color found nearby, and its area share within 5 points | 3/3. RGB distance at most 1.7, and shares within 0.5 points |
+| Safe zones (`safe_zone_check.py`) | 3 vertical images (CTA in Meta's bottom zone, fully safe, CTA on TikTok's right rail) on 4 platform profiles | Flags match exactly | 12/12 |
+| Text contrast (`thumb_sim.py`) | 8 text and background pairs, large and small text | Ratio within 10% of the true WCAG ratio, and the pass/fail verdict agrees | 8/8. Error is 0% on every pair |
+| Text-area ratio (`ocr_text.py`) | Images with about 5% and about 25% text | Within 3 points | 2/2 (4.6% vs 5.1%, 23.6% vs 24.7%) |
+| Thumbnail readability (`thumb_sim.py`) | 3 text sizes on a 1280x720 image shrunk to 168x94 | Readable flag matches | 3/3 |
+| Saliency (`saliency.py`) | One high-contrast object on a flat background | Top hotspot within 10% of image size from the object | 1/1 (2.1% off) |
+| Video cut (`video_frames.py`) | 5-second video with one cut at 2.4 s | Cut found within 0.3 s | 1/1 (found at 2.4 s) |
+
+Total: 40 of 40 checks pass.
+
+`lint_skill.py` checks the package itself: frontmatter, length limits, links, scripts, eval files, agents, manifests, and no non-Latin text outside the fixtures. It passes 27 of 27. `check_report.py` checks a written teardown. Every "why" line must carry an evidence tag, every [R] tag must cite its source, and the score must be 0 to 5. The example report passes it.
+
+### Bugs the tests found
+
+- `thumb_sim.py` read the contrast of small text about 13% too low (6.0 instead of 7.0). It averaged each color cluster, and the blurred pixels at letter edges pulled the text and background colors toward each other. It now takes the background's median color and the text pixels farthest from it. The error on the fixtures went from 13% to 0%.
+- `ocr_text.py` passed the code `zh` to EasyOCR, which expects `ch_sim` for simplified Chinese. It now maps the code.
+
+### Not tested yet
+
+- Real ads. Synthetic images are cleaner than real creatives, so OCR and contrast errors on real ads will be higher. Add owned or licensed ads with ground truth as described in `skills/rea-pictures/evals/README.md`.
+- The skill's written analysis. `evals/evals.json` holds 10 behavior cases and `evals/trigger-queries.json` holds 20 trigger queries, but none has been run with and without the skill yet. One case needs a Japanese poster image that is not in the repo.
+- Whether 6 parallel lenses analyze more accurately than one strong single pass. The lenses are used for coverage and speed. Research on multi-agent debate (Smit et al. 2024, arXiv:2311.17371) found that more agents do not reliably improve accuracy, so this needs its own test.
+- EasyOCR. The tests above used Tesseract only.
+
 ## License
 MIT
