@@ -139,7 +139,7 @@
     },
     {
       "id": 10,
-      "prompt": "Por que este cartel llama la atencion y como puedo mejorarlo? Es un cartel en japones para un cafe en Tokio.",
+      "prompt": "Por que este cartel llama la atencion y como puedo mejorarlo? Es un cartel en japones para una exposicion de museo en Tokio.",
       "files": [
         "evals/files/japanese-poster.png"
       ],

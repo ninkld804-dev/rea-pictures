@@ -131,7 +131,7 @@ python skills/rea-pictures/scripts/safe_zone_check.py my-ad.png --platform meta-
 
 ## Testing
 
-Last run: 2026-11-28, version 1.3.0, on Linux, once with Tesseract OCR and once with EasyOCR 1.7.2. GitHub Actions runs the same checks on every push and pull request (`.github/workflows/rea-checks.yml`).
+Last run: 2026-11-28, version 1.3.1, on Linux, once with Tesseract OCR and once with EasyOCR 1.7.2. GitHub Actions runs the same checks on every push and pull request (`.github/workflows/rea-checks.yml`).
 
 ### What is tested and the results
 
@@ -160,11 +160,53 @@ With EasyOCR: 39 pass and 1 warning. OCR errors are 0% to 10.5% per case (Englis
 - `ocr_text.py` passed the code `zh` to EasyOCR, which expects `ch_sim` for simplified Chinese. It now maps the code.
 - `ocr_text.py` overstated the text-area ratio with EasyOCR (44% instead of 25%). EasyOCR returns padded line boxes that include the gaps between words, while Tesseract returns word boxes. The script now trims every box to the actual ink and splits it at word gaps, so both engines agree (27% with EasyOCR, 24% with Tesseract, against a true 25%).
 
+### Real images (2026-11-28)
+
+The owner supplied 8 real images (YouTube thumbnails, a supplement post, a marketplace listing, a Reels mockup, a Japanese exhibition poster) and one 59-second talking-head video. They are third-party works, so they stay out of the repo (`evals/files/local/` is ignored by git).
+
+**OCR against a hand transcription of 4 images (25 text lines):**
+
+| Engine | Lines found | Missed |
+|---|---|---|
+| EasyOCR | 22/25 | a duration badge, "100M views" (read as "1OOM"), and "HOKUSAI" (its O is a red circle) |
+| Tesseract | 14/25 | "DAY #97" (bold outlined text), 5 of 8 supplement lines, and "HOKUSAI" |
+
+Real ads are much harder than the synthetic fixtures, and Tesseract is not reliable on them. SKILL.md now tells the model to treat OCR as a helper, check it by eye, and fix 0/O mix-ups.
+
+**Skill against no skill, 10 behavior evals.** Each case ran twice in separate agents: once following SKILL.md in Quick mode, once as a plain assistant that never saw the skill. A third agent graded all 20 answers blind against the eval assertions.
+
+| Condition | Assertions passed |
+|---|---|
+| With the skill | 47/53 (89%) |
+| Without the skill | 27/53 (51%) |
+
+The skill won or tied every case. The biggest gaps were the video hook (6/6 vs 2/6), the marketplace image (3/5 vs 1/5) and the Japanese poster (6/6 vs 3/6). Three caveats apply:
+- Some assertions check the skill's own format, such as evidence tags and the scroll-stop score. A plain assistant cannot know that format, so the gap overstates the difference in analysis quality.
+- The generator, the grader and the judges all came from one model family. Judges from another family are not available in this setup.
+- Ten cases is a small sample.
+
+**Six lenses against one pass.** Two cases (the YouTube feed card and the supplement post) ran in Full mode: six lens agents on the small and medium tiers, plus a coordinator report. The same cases also ran in Quick mode. Two judges compared each pair blind, in opposite orders to cancel position bias.
+
+| Case | Order 1 | Order 2 | Result |
+|---|---|---|---|
+| YouTube card | Full mode | Full mode | Full mode wins, medium confidence |
+| Supplement post | Quick mode | Quick mode | Quick mode wins, low confidence |
+
+The result is one win each, so the six lenses did not prove more accurate than one pass, in line with the multi-agent debate research (Smit et al. 2024, arXiv:2311.17371). Full mode cost about six extra agent runs per image. Quick mode stays the default. Use Full mode when coverage matters more than cost.
+
+**Problems the real-image tests found, now fixed:**
+- Quick mode named the wrong sections. Adding the Scores section had shifted the numbering, so Quick answers left out "Make it better". Quick mode now outputs sections 1, 2, 3, 6 and 7, and `check_report.py --mode quick` checks exactly those.
+- `check_report.py` flagged the evidence-tag key line as an uncited [R]. It now skips that line.
+- Lens agents used the tags inconsistently: two tagged script measurements as [R] (research), and one invented its own meanings. The lens brief now defines all four tags, and a script measurement is always [O].
+- Agents ran the report checker after finishing instead of before sending. It is now the explicit last step of the report section.
+- Screenshots with platform UI and phone mockups skewed palette, saliency and safe-zone results. Intake now says to crop to the creative first, and to run the safe-zone check only on full-frame 9:16 files.
+- In one Full-mode run, a small-tier lens agent created an unneeded scheduled reminder. It fired once and did nothing. Lens agents only need file-reading tools; give them nothing more where your tool allows it.
+
 ### Not tested yet
 
-- Real ads. Synthetic images are cleaner than real creatives, so OCR and contrast errors on real ads will be higher. Add owned or licensed ads with ground truth as described in `skills/rea-pictures/evals/README.md`.
-- The skill's written analysis. `evals/evals.json` holds 10 behavior cases and `evals/trigger-queries.json` holds 20 trigger queries, but none has been run with and without the skill yet. One case needs a Japanese poster image that is not in the repo.
-- Whether 6 parallel lenses analyze more accurately than one strong single pass. The lenses are used for coverage and speed. Research on multi-agent debate (Smit et al. 2024, arXiv:2311.17371) found that more agents do not reliably improve accuracy, so this needs its own test.
+- Full mode on video (lens H), and lens G (market scan).
+- Judges from a different model family, and a larger, independently written set of eval cases.
+- Behavior on real 9:16 ad files; the only vertical sample was a mockup.
 
 ## License
 MIT

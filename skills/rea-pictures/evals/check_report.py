@@ -31,6 +31,7 @@ SECTIONS = [  # (number, name, English heading regex)
     (8, "formula", r"formula"),
 ]
 WHY = (2, 3)
+QUICK = {1, 2, 3, 6, 7}  # sections Quick mode must output (SKILL.md section 1)
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 BULLET = re.compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$")
 TAG = re.compile(r"\[(?:R|P|H|O)\]")
@@ -79,13 +80,15 @@ def find_sections(lines, heads):
     return found
 
 
-def check(text):
+def check(text, mode="full"):
     lines = text.splitlines()
     errors = []
     heads = parse(lines)
     secs = find_sections(lines, heads)
 
     for num, name, _ in SECTIONS:
+        if mode == "quick" and num not in QUICK:
+            continue
         if num not in secs:
             errors.append(f"missing section {num} ({name}): no heading with that keyword or number")
 
@@ -113,7 +116,8 @@ def check(text):
 
     # Every [R] needs a citation on the same line.
     for i, ln in enumerate(lines):
-        if "[R]" in ln and not has_citation(ln):
+        is_legend = all(t in ln for t in ("[R]", "[P]", "[H]", "[O]"))  # the tag key line
+        if "[R]" in ln and not is_legend and not has_citation(ln):
             errors.append(f"line {i + 1}: [R] without a citation (authors and year, DOI, arXiv id or URL) "
                           f"on the same line: {ln.strip()[:70]}")
 
@@ -145,13 +149,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("report")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--mode", choices=("full", "quick"), default="full",
+                    help="quick: require only sections 1, 2, 3, 6 and 7 (Quick mode output)")
     a = ap.parse_args()
     try:
         with open(a.report, encoding="utf-8") as f:
             text = f.read()
     except OSError as e:
         sys.exit(f"ERROR: cannot read {a.report}: {e}")
-    errors, secs = check(text)
+    errors, secs = check(text, a.mode)
     if a.json:
         print(json.dumps({"ok": not errors, "sections": secs, "errors": errors}, ensure_ascii=False, indent=2))
     else:

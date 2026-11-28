@@ -5,7 +5,7 @@ license: MIT
 compatibility: Full mode needs a subagent tool (Claude Code Agent/Task). Scripts need Python 3.10+, Pillow and numpy; OCR needs easyocr or tesseract with the language packs you need; saliency needs opencv-contrib-python; video needs ffmpeg. Every script is optional.
 metadata:
   author: ninkld804-dev
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # rea-pictures: reverse-engineer pictures
@@ -18,9 +18,10 @@ All instructions, worker briefs and worker reports are in English. Only the fina
 1. Get the input: image(s), video, or URL (fetch it first). If there is no visual at all, ask for one; never analyze an imagined picture.
 2. Context, one line each, ask only what is missing and matters: platform/placement, target market(s) and language(s), audience, goal (click, buy, follow, recall), the user's own product if adapting.
 3. Several visuals = comparison: what they share is the pattern that works.
+4. Screenshots and mockups: if the visual shows platform UI (a feed card, title bar, buttons) or a device mockup, crop to the creative itself before running the scripts, or say which measurements the UI skews. Palette, saliency and contrast on an uncropped screenshot partly measure the platform, not the ad. Run `safe_zone_check.py` only on a full-frame 9:16 creative.
 
 ## 1. Choose a mode
-- Quick (default for one image with a casual question): run the scripts, then do one pass yourself using the lens checklists as a guide. No subagents. Output sections 1, 2, 3, 6.
+- Quick (default for one image with a casual question): run the scripts, then do one pass yourself using the lens checklists as a guide. No subagents. Output sections 1, 2, 3, 6 and 7 of section 5 below (verdict, attention, tone, weak spots, make it better), plus 4 and 5 when the user asks about copy or scores.
 - Full (user asks for a teardown or brief, compares variants, or it is a paid ad or campaign): run the scripts, then fan out lenses A-F in parallel. Add lens G only if the user asks about competitors or the market.
 - Video: always run `video_frames.py` first, then use Full mode plus lens H. Send subagents the frames and `manifest.json`, never the raw video.
 
@@ -36,6 +37,8 @@ python scripts/thumb_sim.py IMG --boxes ocr.json --sheet thumbs.png --json      
 python scripts/saliency.py IMG --boxes ocr.json --overlay saliency.png --json              # predicted attention hotspots
 python scripts/video_frames.py VIDEO --out frames/           # hook frames 0-3 s, cuts, manifest
 ```
+OCR is a helper, not ground truth. On real ads Tesseract missed far more text than EasyOCR (see README, Testing), both miss stylized lettering, and both confuse 0 and O in numbers ("1OOM" for "100M"). Always compare the OCR output with what you see and correct it, saying so.
+
 Platform names and current specs: [references/platform-specs.md](references/platform-specs.md). Dependencies: `scripts/requirements.txt`.
 
 ## 3. Fan out the lenses (Full mode)
@@ -64,7 +67,12 @@ Brief template:
 Objective: [lens + its checklist from references/lenses.md]
 Visual(s): [paths]. Context: platform, audience, goal.
 Measured facts: [script JSON, if any]
-Rules: cite a visible element, position or measured fact for every claim; tag every claim [R]/[P]/[H]/[O].
+Rules: cite a visible element, position or measured fact for every claim. Tag every claim with exactly these meanings:
+  [O] observed in the image or measured by a script (name the script)
+  [R] peer-reviewed research (name authors and year, DOI or URL on the same line)
+  [P] official platform guidance
+  [H] practitioner heuristic
+A script measurement is [O], never [R].
 Output: bullets, max 250 words, end with 'Confidence: high/med/low'.
 ```
 
@@ -74,10 +82,11 @@ Output: bullets, max 250 words, end with 'Confidence: high/med/low'.
 - A thin or low-confidence report goes back one tier up (small, then medium, then large). Don't redo it yourself.
 - Any "why" claim without an evidence tag gets a tag or gets removed. Blog-level CTR numbers are always [H].
 - An [R] tag must name its source on the same line (authors and year, a DOI, an arXiv id or a URL); without one, downgrade it to [H]. An [O] claim about color, text, contrast or area must quote the script output it comes from when that script ran, because vision models misread embedded text and colors.
-- Before sending, run `python evals/check_report.py REPORT.md` on the draft if Python is available, and fix whatever it flags.
 
 ## 5. Synthesize
 Fill [assets/report-template.md](assets/report-template.md); a filled example is in [examples/example-report.md](examples/example-report.md). Translate the headings into the user's language.
+
+Last step before you send: save the draft and run `python evals/check_report.py DRAFT.md` (add `--mode quick` in Quick mode), then fix everything it flags. Skip this only if Python is unavailable or the reply is a question back to the user.
 
 1. One-line verdict
 2. Why it grabs attention: top 3 reasons, each tied to a visible element, with tags
