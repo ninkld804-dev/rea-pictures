@@ -1,0 +1,11 @@
+# Required
+pillow
+numpy
+
+# Optional (each script exits with code 2 and an install hint if missing)
+# easyocr                          # ocr_text.py (preferred engine)
+# pytesseract                      # ocr_text.py fallback; also: apt install tesseract-ocr tesseract-ocr-tha
+# opencv-contrib-python-headless   # saliency.py (cv2.saliency); opencv-contrib-python also works
+
+# System packages (not pip): ffmpeg (includes ffprobe) for video_frames.py
+#   apt install ffmpeg

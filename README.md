@@ -10,21 +10,32 @@ An [Agent Skill](https://agentskills.io) that reverse-engineers pictures, ads, t
 | C. Tone | Sonnet | Why this palette and mood for this audience |
 | D. Copy | Sonnet | Hook, CTA, persuasion levers |
 | E. Psychology | Sonnet | Desire, emotion, identity, trust |
-| F. Improve | Sonnet | Weak spots and concrete fixes |
+| F. Improve | Sonnet | Weak spots and concrete fixes (after a compliance check) |
+| H. Video | Sonnet | Hook in the first 3 seconds, branding, pacing, sound-off test |
 
-The main model checks the reports against the inventory and writes the final teardown, using `assets/report-template.md`. `scripts/extract_palette.py` measures dominant colors, brightness, saturation and contrast so the workers start from hard numbers.
+Quick mode does one pass without subagents. Full mode runs the lenses in parallel, and video mode adds lens H. The main model checks every report against the inventory and the measured facts. It then writes the teardown with a scroll-stop score and an ABCD check, and every claim carries an evidence tag: [R] research, [P] platform guidance, [H] heuristic, [O] observed.
+
+Measurement scripts (all optional) give the lenses hard numbers:
+| Script | Measures |
+|---|---|
+| `extract_palette.py` | dominant colors, brightness, saturation, best contrast |
+| `ocr_text.py` | Thai + English text boxes, text-area ratio (EasyOCR or Tesseract) |
+| `safe_zone_check.py` | text/CTA inside Meta, TikTok or YouTube Shorts UI zones |
+| `thumb_sim.py` | readability at thumbnail sizes, per-box WCAG contrast |
+| `saliency.py` | predicted attention hotspots (OpenCV) |
+| `video_frames.py` | hook frames 0-3 s, scene cuts, manifest (ffmpeg) |
 
 ## Repository layout
 ```
 .claude-plugin/        plugin.json + marketplace.json (install as a Claude Code plugin)
-agents/                rea-* lens subagents with model tiers set
+agents/                rea-* lens subagents, rea-video, rea-grader (model tiers set)
 skills/rea-pictures/
 ├── SKILL.md           main instructions
-├── references/        lens checklists, color & tone, persuasion levers
-├── scripts/           extract_palette.py (needs Pillow)
+├── references/        lenses, scoring rubric, platform specs, compliance, video, Thai market, color, persuasion
+├── scripts/           measurement scripts + requirements.txt
 ├── assets/            report template
 ├── examples/          filled example report
-└── evals/             evals.json + input files folder
+└── evals/             evals.json (9 cases), trigger-queries.json (20), input files folder
 ```
 
 ## Install
@@ -44,10 +55,11 @@ skills/rea-pictures/
 ## Usage
 Attach an image and ask, for example: "Why does this ad work, why this color tone, and how can I make it better?" Questions can be in any language; the answer comes back in the language you asked in.
 
-Palette script on its own:
+Scripts on their own:
 ```
-pip install pillow
-python skills/rea-pictures/scripts/extract_palette.py my-ad.png --colors 6
+pip install -r skills/rea-pictures/scripts/requirements.txt
+python skills/rea-pictures/scripts/ocr_text.py my-ad.png --out ocr.json
+python skills/rea-pictures/scripts/safe_zone_check.py my-ad.png --platform meta-stories-reels --boxes ocr.json --overlay zones.png
 ```
 
 ## License

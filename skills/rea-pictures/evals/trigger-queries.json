@@ -1,0 +1,22 @@
+[
+  {"query": "why does this ad get so many clicks?", "should_trigger": true},
+  {"query": "tear down this thumbnail", "should_trigger": true},
+  {"query": "how can I make this poster more eye-catching", "should_trigger": true},
+  {"query": "why did they choose these colors for this banner?", "should_trigger": true},
+  {"query": "reverse-engineer this Instagram post and tell me what makes it work", "should_trigger": true},
+  {"query": "compare these two YouTube thumbnails and tell me which will win", "should_trigger": true},
+  {"query": "analyze why this TikTok video hooks viewers in the first seconds", "should_trigger": true},
+  {"query": "what makes this packaging design stand out on a shelf?", "should_trigger": true},
+  {"query": "give me a better version of this product ad, and explain the weak spots", "should_trigger": true},
+  {"query": "why does this Shopee product image look so persuasive?", "should_trigger": true},
+  {"query": "remove the background from this photo", "should_trigger": false},
+  {"query": "resize this image to 1080x1080", "should_trigger": false},
+  {"query": "write a caption for my post", "should_trigger": false},
+  {"query": "what is the capital of France", "should_trigger": false},
+  {"query": "convert this PNG to JPEG", "should_trigger": false},
+  {"query": "generate a logo for my coffee shop", "should_trigger": false},
+  {"query": "fix the bug in my React component", "should_trigger": false},
+  {"query": "summarize this PDF report", "should_trigger": false},
+  {"query": "trim the first 10 seconds off this video", "should_trigger": false},
+  {"query": "translate this paragraph into Spanish", "should_trigger": false}
+]

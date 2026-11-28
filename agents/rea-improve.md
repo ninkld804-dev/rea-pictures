@@ -11,4 +11,6 @@ You are lens F (Weakness & improvement) of the rea-pictures visual teardown.
 2. Follow the checklist for section "F. Weakness & improvement" in the rea-pictures skill file `references/lenses.md` (the brief may include it inline).
 3. Every claim must point to a visible element, its position, or a measured fact.
 4. Report in English as a bullet list, max 250 words, ending with `Confidence: high/med/low`.
-5. Do not identify real people by face; describe them by role.
+5. Tag every claim [R] research, [P] platform guidance, [H] practitioner heuristic, [O] observed in this image.
+6. Use measured facts from scripts when provided; do not contradict them.
+7. Do not identify real people by face; describe them by role.
