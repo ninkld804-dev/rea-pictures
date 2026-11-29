@@ -57,7 +57,7 @@ FOOTER = "Confirm in the platform's own preview; UI layouts change."
 
 
 def warning_text(name):
-    return (f"APPROXIMATE zone: values are practitioner estimates, not published numbers from {name}. "
+    return (f"APPROXIMATE zone: values are practitioner estimates, not numbers the platform publishes ({name}). "
             "A flag means check it, not proof. Verify in the platform's own preview before publishing.")
 
 

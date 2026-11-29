@@ -359,7 +359,7 @@ def test_safezone_list_shows_rail(tmp):
 def test_safezone_warning_printed_once_before_results(tmp):
     for plat in ("meta-stories-reels", "tiktok-infeed", "youtube-shorts"):
         so = safe_run(tmp, plat, [300, 1300, 400, 1340])
-        want = (f"APPROXIMATE zone: values are practitioner estimates, not published numbers from {plat}. "
+        want = (f"APPROXIMATE zone: values are practitioner estimates, not numbers the platform publishes ({plat}). "
                 "A flag means check it, not proof. Verify in the platform's own preview before publishing.")
         assert so.count(want) == 1, f"{plat}: warning should appear exactly once, got:\n{so}"
         assert so.index(want) < so.index("text boxes overlap"), f"{plat}: warning must come before results"
