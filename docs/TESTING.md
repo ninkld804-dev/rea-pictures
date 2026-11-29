@@ -17,7 +17,7 @@ The scripts run on 21 synthetic images and one video in `skills/rea-pictures/eva
 | Saliency (`saliency.py`) | One high-contrast object on a flat background | Top hotspot within 10% of image size from the object | 1/1 (2.1% off) |
 | Video cut (`video_frames.py`) | 5-second video with one cut at 2.4 s | Cut found within 0.3 s | 1/1 (found at 2.4 s) |
 
-Total with Tesseract: 48 of 48 checks pass. For 1.6.0 only the 20 safe-zone checks were rerun with Tesseract; the other 28 are unchanged from 1.4.1. In `safe_all_safe` the CTA moved from y 860 to y 800 so it stays clear of the 4-line anchor bottom zone (starts y 906).
+Total with Tesseract: 48 of 48 checks pass. For 1.6.0 the full suite was rerun with EasyOCR (47 pass, 1 known warning); the 20 safe-zone checks do not use OCR, so the engine does not affect them. The other 28 Tesseract results are unchanged from 1.4.1. In `safe_all_safe` the CTA moved from y 860 to y 800 so it stays clear of the 4-line anchor bottom zone (starts y 906).
 
 With EasyOCR: 43 pass and 1 warning. OCR errors are 0% to 10.5% per case (English+Japanese is the highest). The warning is English+Thai: EasyOCR read every letter right but returned "FLASH SALE" as "flash sale", because its Thai model has no uppercase Latin letters. `ocr_text.py` now flags this (`latin_case_unreliable`) so the analysis checks capitalization by eye.
 
