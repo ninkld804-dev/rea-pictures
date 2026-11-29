@@ -16,7 +16,14 @@ Last verified: 2026-11. Specs change often; treat numbers as a starting point an
 
 ## TikTok
 - Recommended canvas [P]: 9:16, 1080x1920.
-- Safe zones [P], measured from TikTok's official In-Feed Standard LTR template (Feed.png, 2880x5120, drawn in 720x1280 units, downloaded 2026-11-29): top 160, bottom 440, left 80, right 80, plus a lower-right unsafe column from x=520 to the right edge and from y=560 down. At 1080x1920 the script uses top 240, bottom 660, left 120, right 120, plus a rail 300 px wide measured from the right edge (the 120 px margin included) and 1080 px tall from the bottom. Zones change with caption length and add-ons (music bar, buttons, shop tags); a longer caption or a product anchor pushes the bottom margin higher (ManyPixels measured 812 to 1014 px) and the script does not model that. Version 1.5.0 used a 180 px rail, which was 120 px too narrow.
+- Safe zones [P], measured from TikTok's official In-Feed Standard LTR template (Feed.png, 2880x5120, drawn in 720x1280 units, downloaded 2026-11-29): top 160, bottom 440, left 80, right 80, plus a lower-right unsafe column from x=520 to the right edge and from y=560 down. At 1080x1920 the script uses top 240, bottom 660, left 120, right 120, plus a rail 300 px wide measured from the right edge (the 120 px margin included) and 1080 px tall from the bottom. Zones change with caption length and add-ons (music bar, buttons, shop tags); a longer caption or a product anchor pushes the bottom margin higher. Version 1.5.0 used a 180 px rail, which was 120 px too narrow.
+- Safe zone with an anchor [P], measured from TikTok's official In-Feed with Anchor, Standard LTR template (4 files for 1 to 4 caption lines, drawn in 540x960 units, downloaded 2026-11-29): top 126, left 60, right 60, and a lower-right rail 120 wide from the right edge (margin included) and 760 tall from the bottom. At 1080x1920 the script (`--platform tiktok-anchor`) uses top 252, left 120, right 120, rail 240 px wide and 1520 px tall. The bottom depends on the caption length:
+
+| Caption lines | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Bottom at 1080x1920 (px) | 812 | 878 | 946 | 1014 |
+
+  `tiktok-anchor` defaults to 4 lines, the worst case; pass `--caption-lines 1` to `4` to use the exact bottom. Use it for ads with a product or link anchor or long captions. The `--caption-lines` flag works only with `tiktok-anchor`.
 - Content guidance [P]: state the content proposition in the first 3 seconds, hook within the first 6 seconds, 5-10 on-screen words per second, use captions.
 - Early branding [P]: a TikTok x System1 study (May 2025, 8,000 heavy users, 6 countries) found ads with brand recognition in the first 2 seconds generated 57% more happiness and 19% less attention decay; well-branded early content gave +25% brand choice. Industry-commissioned, directional.
 
@@ -48,7 +55,7 @@ Sources conflict and rules differ by seller tier, category and country; confirm 
 | Question | Script |
 |---|---|
 | Text content, boxes, text share of the frame | `scripts/ocr_text.py` (text_area_ratio; `--out ocr.json`) |
-| Text/logo/CTA inside a platform's unsafe zone | `scripts/safe_zone_check.py --platform meta-stories-reels / meta-reels-disclaimer / tiktok-infeed / youtube-shorts` |
+| Text/logo/CTA inside a platform's unsafe zone | `scripts/safe_zone_check.py --platform meta-stories-reels / meta-reels-disclaimer / tiktok-infeed / tiktok-anchor [--caption-lines N] / youtube-shorts` |
 | Readable at small size, per-box WCAG contrast | `scripts/thumb_sim.py` |
 | Predicted attention hotspots | `scripts/saliency.py` |
 | Dominant colors, brightness, contrast | `scripts/extract_palette.py` |

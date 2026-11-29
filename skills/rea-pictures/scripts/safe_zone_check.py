@@ -2,6 +2,7 @@
 """Check text placement against platform UI safe zones for the rea-pictures skill.
 
 Usage: python safe_zone_check.py IMAGE --platform NAME [--boxes ocr.json] [--overlay OUT.png]
+                           [--caption-lines {1,2,3,4}]
        python safe_zone_check.py --list
 
 Zones are fractions of width/height that platform UI may cover. Reads boxes from
@@ -51,6 +52,16 @@ PLATFORMS = {
         "note": "TikTok in-feed, from 1080x1920: top 240px, bottom 660px, left 120px, right 120px, "
                 "plus a lower-right unsafe column 300px wide (measured from the right edge, margin included) "
                 "covering the bottom 1080px. Measured from TikTok's official In-Feed Standard LTR template.",
+    },
+    "tiktok-anchor": {
+        "top": 252 / 1920, "bottom": 1014 / 1920, "left": 120 / 1080, "right": 120 / 1080,
+        "extra": [{"name": "right_rail", "x_from_right": 240 / 1080, "y_from_bottom": 1520 / 1920}],
+        "source": "official TikTok template (In-Feed with Anchor, Standard LTR), measured",
+        "official": True,
+        "note": "official TikTok template (In-Feed with Anchor, Standard LTR), measured; bottom shrinks with "
+                "fewer caption lines: 812/878/946/1014 px at 1080x1920 for 1-4 lines. Use for ads with a "
+                "product/link anchor or long captions.",
+        "caption_bottom_px": {1: 812, 2: 878, 3: 946, 4: 1014},
     },
     "youtube-shorts": {
         "top": 288 / 1920, "bottom": 672 / 1920, "left": 48 / 1080, "right": 192 / 1080,
@@ -115,6 +126,9 @@ def main():
     p.add_argument("--list", action="store_true", help="list platforms and notes")
     p.add_argument("--frame", help="x0,y0,x1,y1 of the video frame inside a phone screenshot; zones are "
                    "placed on this frame and boxes outside it (status bar, comment bar) are ignored")
+    p.add_argument("--caption-lines", type=int, choices=[1, 2, 3, 4],
+                   help="caption lines (1-4); only for tiktok-anchor, whose bottom zone shrinks with "
+                   "fewer lines (default 4, the worst case)")
     a = p.parse_args()
     if a.list:
         print_list()
@@ -124,6 +138,10 @@ def main():
     if a.platform not in PLATFORMS:
         sys.exit(f"ERROR: unknown platform '{a.platform}'. Choose from: {', '.join(PLATFORMS)}")
     plat = PLATFORMS[a.platform]
+    if a.caption_lines is not None:
+        if "caption_bottom_px" not in plat:
+            sys.exit(f"ERROR: --caption-lines only applies to tiktok-anchor, not {a.platform}")
+        plat = dict(plat, bottom=plat["caption_bottom_px"][a.caption_lines] / 1920)
     if a.overlay and not os.path.isdir(os.path.dirname(os.path.abspath(a.overlay))):
         sys.exit(f"ERROR: overlay directory does not exist: {os.path.dirname(os.path.abspath(a.overlay))}")
     ld = load_image(a.image)

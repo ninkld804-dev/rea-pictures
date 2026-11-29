@@ -1,6 +1,22 @@
 # Changelog
 
-Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0 and 1.5.1 on 2026-11-29. Newest first.
+Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0, 1.5.1 and 1.6.0 on 2026-11-29. Newest first.
+
+## 1.6.0: tiktok-anchor safe zone from the official template
+
+Why: TikTok's In-Feed with Anchor layout has a different safe zone from plain in-feed: a taller right rail, and a bottom zone that grows with the number of caption lines.
+
+Changes
+- New platform `tiktok-anchor` in `safe_zone_check.py`, measured from TikTok's official In-Feed with Anchor, Standard LTR template (4 files for 1 to 4 caption lines, 540x960 units). At 1080x1920: top 252, left 120, right 120, lower-right rail 240 px wide from the right edge and 1520 px tall from the bottom. The bottom is 812, 878, 946 or 1014 px for 1, 2, 3 or 4 caption lines. The key uses the 4-line worst case.
+- New option `--caption-lines {1,2,3,4}` sets the exact bottom for `tiktok-anchor`. It exits with an error when used with any other platform. The default stays 4.
+- It prints the same "Zone from ..." source line as the other official profiles.
+- `references/platform-specs.md`: TikTok anchor numbers and the caption-line table, tagged [P]; the "Which script checks what" row lists the new platform.
+- The official template files are not copied into the repo.
+- Version 1.6.0 in the manifests, SKILL.md metadata and the README badge.
+
+Tests
+- 5 new regression tests: a box at y 1000-1040 is flagged by `tiktok-anchor` but not by `tiktok-infeed`; the same box with `--caption-lines 1` is not flagged; a box at x 860-900, y 700 is flagged by the anchor rail (starts y 400) but not by the in-feed rail (starts y 840); `--caption-lines` with another platform exits non-zero; `--list` shows `tiktok-anchor`. Each was checked by breaking its value and confirming it fails. The warning-text test also covers the new platform.
+- `make_fixtures.py` ZONES and EXTRA gained `tiktok-anchor` and fixtures were regenerated, so the ground truth covers it. In `safe_all_safe` the CTA moved from y 860 to y 800 to stay above the anchor bottom zone.
 
 ## 1.5.1: safe zones measured from official TikTok, Google and Meta templates
 

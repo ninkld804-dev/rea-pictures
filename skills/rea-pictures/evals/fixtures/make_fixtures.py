@@ -52,11 +52,13 @@ ZONES = {  # name: (top, bottom, left, right) as fractions
     "meta-reels-disclaimer": (0.14, 0.40, 0.06, 0.06),
     "tiktok-infeed": (240 / 1920, 660 / 1920, 120 / 1080, 120 / 1080),
     "youtube-shorts": (288 / 1920, 672 / 1920, 48 / 1080, 192 / 1080),
+    "tiktok-anchor": (252 / 1920, 1014 / 1920, 120 / 1080, 120 / 1080),
 }
 # Extra rectangles anchored bottom-right: (x_from_right, y_from_bottom) as fractions.
 EXTRA = {
     "meta-stories-reels": [(0.21, 0.40)],
     "tiktok-infeed": [(300 / 1080, 1080 / 1920)],
+    "tiktok-anchor": [(240 / 1080, 1520 / 1920)],
 }
 
 
@@ -405,7 +407,8 @@ def main():
     allf = {p: False for p in ZONES}
     allt = {p: True for p in ZONES}
     sub_only = {"meta-stories-reels": False, "meta-reels-disclaimer": True,
-                "tiktok-infeed": False, "youtube-shorts": False}
+                "tiktok-infeed": False, "youtube-shorts": False,
+                "tiktok-anchor": True}
     fx.append(safe_fixture(out, files, "safe_cta_bottom", "#F4F1EA", [
         {"label": "headline", "text": "FRESH BAKED BREAD", "xy": (150, 480), "size": 64, "fg": "#222222"},
         {"label": "subline", "text": "Free delivery today", "xy": (150, 1175), "size": 40, "fg": "#444444"},
@@ -413,7 +416,7 @@ def main():
     ], [allf, sub_only, allt]))
     fx.append(safe_fixture(out, files, "safe_all_safe", "#EAF2F8", [
         {"label": "headline", "text": "FRESH BAKED BREAD", "xy": (150, 560), "size": 64, "fg": "#1B2631"},
-        {"label": "cta", "text": "ORDER NOW", "xy": (300, 860), "size": 72, "fg": "#FFFFFF", "button": "#1565C0"},
+        {"label": "cta", "text": "ORDER NOW", "xy": (300, 800), "size": 72, "fg": "#FFFFFF", "button": "#1565C0"},
     ], [allf, allf]))
     fx.append(safe_fixture(out, files, "safe_tiktok_rail", "#FDF2E9", [
         {"label": "headline", "text": "SHOP THE LOOK", "xy": (150, 560), "size": 64, "fg": "#222222"},
@@ -424,9 +427,11 @@ def main():
     # is (rail). Meta's rail (x >= 853, y >= 1152) starts below both boxes. Shorts flags both
     # (right margin 192 px).
     upper = {"meta-stories-reels": False, "meta-reels-disclaimer": False,
-             "tiktok-infeed": False, "youtube-shorts": True}
+             "tiktok-infeed": False, "youtube-shorts": True,
+             "tiktok-anchor": True}
     lower = {"meta-stories-reels": False, "meta-reels-disclaimer": False,
-             "tiktok-infeed": True, "youtube-shorts": True}
+             "tiktok-infeed": True, "youtube-shorts": True,
+             "tiktok-anchor": True}
     fx.append(safe_fixture(out, files, "safe_tiktok_rail_split", "#EBF5FB", [
         {"label": "upper_right", "text": "ON", "xy": (872, 500), "size": 44, "fg": "#1B2631"},
         {"label": "rail_height", "text": "ON", "xy": (872, 1050), "size": 44, "fg": "#1B2631"},

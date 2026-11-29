@@ -369,7 +369,8 @@
       "meta-stories-reels": false,
       "meta-reels-disclaimer": false,
       "tiktok-infeed": false,
-      "youtube-shorts": false
+      "youtube-shorts": false,
+      "tiktok-anchor": false
      }
     },
     {
@@ -385,7 +386,8 @@
       "meta-stories-reels": false,
       "meta-reels-disclaimer": true,
       "tiktok-infeed": false,
-      "youtube-shorts": false
+      "youtube-shorts": false,
+      "tiktok-anchor": true
      }
     },
     {
@@ -401,7 +403,8 @@
       "meta-stories-reels": true,
       "meta-reels-disclaimer": true,
       "tiktok-infeed": true,
-      "youtube-shorts": true
+      "youtube-shorts": true,
+      "tiktok-anchor": true
      }
     }
    ]
@@ -428,7 +431,8 @@
       "meta-stories-reels": false,
       "meta-reels-disclaimer": false,
       "tiktok-infeed": false,
-      "youtube-shorts": false
+      "youtube-shorts": false,
+      "tiktok-anchor": false
      }
     },
     {
@@ -436,15 +440,16 @@
      "text": "ORDER NOW",
      "bbox": [
       300,
-      885,
+      825,
       750,
-      938
+      878
      ],
      "flags": {
       "meta-stories-reels": false,
       "meta-reels-disclaimer": false,
       "tiktok-infeed": false,
-      "youtube-shorts": false
+      "youtube-shorts": false,
+      "tiktok-anchor": false
      }
     }
    ]
@@ -471,7 +476,8 @@
       "meta-stories-reels": false,
       "meta-reels-disclaimer": false,
       "tiktok-infeed": false,
-      "youtube-shorts": false
+      "youtube-shorts": false,
+      "tiktok-anchor": false
      }
     },
     {
@@ -487,7 +493,8 @@
       "meta-stories-reels": true,
       "meta-reels-disclaimer": true,
       "tiktok-infeed": true,
-      "youtube-shorts": true
+      "youtube-shorts": true,
+      "tiktok-anchor": true
      }
     }
    ]
@@ -514,7 +521,8 @@
       "meta-stories-reels": false,
       "meta-reels-disclaimer": false,
       "tiktok-infeed": false,
-      "youtube-shorts": true
+      "youtube-shorts": true,
+      "tiktok-anchor": true
      }
     },
     {
@@ -530,7 +538,8 @@
       "meta-stories-reels": false,
       "meta-reels-disclaimer": false,
       "tiktok-infeed": true,
-      "youtube-shorts": true
+      "youtube-shorts": true,
+      "tiktok-anchor": true
      }
     }
    ]

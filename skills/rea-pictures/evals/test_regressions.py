@@ -372,11 +372,48 @@ def test_safezone_meta_rail(tmp):
     assert "0 of 1 text boxes overlap" in so, f"Meta box at y 800 must not be flagged, got:\n{so}"
 
 
+def test_safezone_anchor_bottom_4_lines(tmp):
+    # y 1000-1040 is inside the anchor 4-line bottom (starts 906) but above the infeed bottom (starts 1260).
+    so = safe_run(tmp, "tiktok-anchor", [300, 1000, 700, 1040])
+    assert "bottom 100%" in so, f"anchor 4 lines must flag y 1000-1040, got:\n{so}"
+    so = safe_run(tmp, "tiktok-infeed", [300, 1000, 700, 1040])
+    assert "0 of 1 text boxes overlap" in so, f"infeed must not flag y 1000-1040, got:\n{so}"
+
+
+def test_safezone_anchor_caption_lines_1(tmp):
+    # With 1 caption line the bottom is 812 px (starts y 1108), so y 1000-1040 is clear.
+    so = safe_run(tmp, "tiktok-anchor", [300, 1000, 700, 1040], "--caption-lines", "1")
+    assert "0 of 1 text boxes overlap" in so, f"1 caption line must not flag y 1000-1040, got:\n{so}"
+
+
+def test_safezone_anchor_rail_taller(tmp):
+    # x 860-900 is left of the 120 px margin; anchor rail starts y 400, infeed rail starts y 840.
+    so = safe_run(tmp, "tiktok-anchor", [860, 700, 900, 740])
+    assert "right_rail 100%" in so, f"anchor rail must flag y 700, got:\n{so}"
+    so = safe_run(tmp, "tiktok-infeed", [860, 700, 900, 740])
+    assert "0 of 1 text boxes overlap" in so, f"infeed rail must not flag y 700, got:\n{so}"
+
+
+def test_safezone_caption_lines_other_platform_errors(tmp):
+    need("PIL")
+    from PIL import Image
+    img = os.path.join(tmp, "frame.png")
+    Image.new("RGB", (1080, 1920), (240, 240, 240)).save(img)
+    rc, so, se = script("safe_zone_check.py", img, "--platform", "tiktok-infeed", "--caption-lines", "2")
+    assert rc != 0 and "tiktok-anchor" in (so + se), f"must exit non-zero with a clear error, got rc={rc}\n{so}{se}"
+
+
+def test_safezone_list_shows_anchor(tmp):
+    rc, so, se = script("safe_zone_check.py", "--list")
+    assert rc == 0 and "tiktok-anchor" in so and "812/878/946/1014" in so, f"--list must show tiktok-anchor, got:\n{so}"
+
+
 def test_safezone_warning_printed_once_before_results(tmp):
     official = {
         "meta-stories-reels": "official Meta Business Help diagram",
         "tiktok-infeed": "official TikTok template (In-Feed Standard LTR), measured",
         "youtube-shorts": "official Google ad safe zone (vertical video ads); organic Shorts may be looser",
+        "tiktok-anchor": "official TikTok template (In-Feed with Anchor, Standard LTR), measured",
     }
     for plat, src in official.items():
         so = safe_run(tmp, plat, [300, 1300, 400, 1340])

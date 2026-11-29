@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/ninkld804-dev/rea-pictures/actions/workflows/rea-checks.yml"><img src="https://github.com/ninkld804-dev/rea-pictures/actions/workflows/rea-checks.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-1.5.1-informational" alt="version 1.5.1">
+  <img src="https://img.shields.io/badge/version-1.6.0-informational" alt="version 1.6.0">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
   <a href="https://agentskills.io"><img src="https://img.shields.io/badge/format-Agent%20Skill-blueviolet" alt="Agent Skill"></a>
 </p>
@@ -76,7 +76,7 @@ Measurement scripts (all optional) give the lenses hard numbers:
 | `check_env.py` | which dependencies are installed, what is missing, and the install command for your OS |
 | `extract_palette.py` | dominant colors, brightness, saturation, best contrast |
 | `ocr_text.py` | multilingual OCR text boxes, text-area ratio (EasyOCR or Tesseract) |
-| `safe_zone_check.py` | text/CTA inside Meta, TikTok or YouTube Shorts UI zones |
+| `safe_zone_check.py` | text/CTA inside Meta, TikTok (in-feed, with anchor) or YouTube Shorts UI zones |
 | `thumb_sim.py` | readability at thumbnail sizes, per-box WCAG contrast |
 | `saliency.py` | predicted attention hotspots (OpenCV) |
 | `video_frames.py` | hook frames 0-3 s, scene cuts, manifest (ffmpeg) |
