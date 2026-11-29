@@ -22,41 +22,58 @@ except ImportError:
 from _common import load_boxes, load_image
 
 # top/bottom/left/right = fraction of the dimension covered by UI.
+# Optional "extra": extra rectangles anchored to the bottom-right corner, as fractions:
+# x_from_right = width of the strip, y_from_bottom = height of the strip.
 PLATFORMS = {
     "meta-stories-reels": {
         "top": 0.14, "bottom": 0.35, "left": 0.06, "right": 0.06,
-        "source": "official (Meta)",
-        "note": "Meta Stories/Reels: keep ~14% top, ~35% bottom, ~6% sides free.",
+        "source": "practitioner-reported, unverified",
+        "note": "Meta Stories/Reels: keep ~14% top, ~35% bottom, ~6% sides free. "
+                "Repeated by five practitioner sites; Meta's own help pages could not be read.",
     },
     "meta-reels-disclaimer": {
         "top": 0.14, "bottom": 0.40, "left": 0.06, "right": 0.06,
-        "source": "official (Meta)",
-        "note": "Meta Reels with disclaimer/long caption: bottom zone grows to ~40%.",
+        "source": "practitioner-reported, unverified",
+        "note": "Meta Reels with disclaimer/long caption: bottom zone grows to ~40% "
+                "(one practitioner source; Meta's own help pages could not be read).",
     },
     "tiktok-infeed": {
-        "top": 240 / 1920, "bottom": 660 / 1920, "left": 60 / 1080, "right": 140 / 1080,
-        "source": "approximate (conservative)",
-        "note": "TikTok in-feed, from 1080x1920: top 240px, bottom 660px, left 60px, right 140px.",
+        "top": 240 / 1920, "bottom": 660 / 1920, "left": 120 / 1080, "right": 120 / 1080,
+        "extra": [{"name": "right_rail", "x_from_right": 180 / 1080, "y_from_bottom": 1080 / 1920}],
+        "source": "template-derived by two practitioners, approximate",
+        "note": "TikTok in-feed, from 1080x1920: top 240px, bottom 660px, left 120px, right 120px, "
+                "plus a lower-right icon rail 180px wide covering the bottom 1080px. "
+                "Template-derived by two practitioner sources (ManyPixels, AdNabu); approximate.",
     },
     "youtube-shorts": {
-        "top": 0.15, "bottom": 0.25, "left": 0.05, "right": 0.15,
-        "source": "approximate",
-        "note": "YouTube Shorts: APPROXIMATE values, right side holds the action buttons.",
+        "top": 288 / 1920, "bottom": 672 / 1920, "left": 48 / 1080, "right": 192 / 1080,
+        "source": "practitioner, unverified",
+        "note": "YouTube Shorts, from 1080x1920: top 288px, bottom 672px, left 48px, right 192px. "
+                "Practitioner, unverified; derived from Google's ad safe-area graphic; "
+                "organic Shorts may be looser.",
     },
 }
 FOOTER = "Confirm in the platform's own preview; UI layouts change."
 
 
+def warning_text(name):
+    return (f"APPROXIMATE zone: values are practitioner estimates, not published numbers from {name}. "
+            "A flag means check it, not proof. Verify in the platform's own preview before publishing.")
+
+
 def zones_px(p, W, H):
-    """Danger zone rectangles [x0,y0,x1,y1] in pixels."""
+    """Danger zone rectangles [x0,y0,x1,y1] in pixels, keyed by name."""
     t, b, l, r = (round(p["top"] * H), round(p["bottom"] * H),
                   round(p["left"] * W), round(p["right"] * W))
-    return {
+    zones = {
         "top": [0, 0, W, t],
         "bottom": [0, H - b, W, H],
         "left": [0, 0, l, H],
         "right": [W - r, 0, W, H],
     }
+    for e in p.get("extra", []):
+        zones[e["name"]] = [W - round(e["x_from_right"] * W), H - round(e["y_from_bottom"] * H), W, H]
+    return zones
 
 
 def overlap_area(a, b):
@@ -69,7 +86,11 @@ def print_list():
     for name, p in PLATFORMS.items():
         print(f"{name}  [{p['source']}]")
         print(f"  top {p['top']:.3f}  bottom {p['bottom']:.3f}  left {p['left']:.3f}  right {p['right']:.3f}")
+        for e in p.get("extra", []):
+            print(f"  extra zone {e['name']}: {e['x_from_right']:.3f} of width from the right edge, "
+                  f"bottom {e['y_from_bottom']:.3f} of height")
         print(f"  {p['note']}")
+        print(f"  {warning_text(name)}")
     print(FOOTER)
 
 
@@ -104,6 +125,7 @@ def main():
             sys.exit(f"ERROR: --frame must be x0,y0,x1,y1 inside the {W}x{H} image")
     FW, FH = fx1 - fx0, fy1 - fy0
 
+    print(warning_text(a.platform))
     print(f"Platform {a.platform} [{plat['source']}]  image {W}x{H}"
           + (f"  frame {fx0},{fy0},{fx1},{fy1} ({FW}x{FH})" if a.frame else ""))
     if abs((FW / FH) / (9 / 16) - 1) > 0.03:

@@ -314,6 +314,57 @@ def test_bad_boxes_no_traceback(tmp):
         no_traceback(rc, so, se, name)
 
 
+# ------------------------------------------------------ safe-zone values (1.5.0)
+def safe_run(tmp, platform, bbox, *extra):
+    """Run safe_zone_check.py on a blank 1080x1920 image with one hand-made box."""
+    need("PIL", "numpy")
+    from PIL import Image
+    img = os.path.join(tmp, "frame.png")
+    Image.new("RGB", (1080, 1920), (240, 240, 240)).save(img)
+    bj = os.path.join(tmp, "one.json")
+    with open(bj, "w") as f:
+        json.dump({"boxes": [{"text": "T", "bbox": bbox}]}, f)
+    rc, so, se = script("safe_zone_check.py", img, "--platform", platform, "--boxes", bj, *extra)
+    assert rc == 0, f"safe_zone_check.py failed: {se[-400:]}"
+    return so
+
+
+def test_safezone_tiktok_rail_hit(tmp):
+    # x 900-940 is left of the 120 px right margin (x >= 960), so only the rail can flag it.
+    so = safe_run(tmp, "tiktok-infeed", [900, 1200, 940, 1240])
+    assert "right_rail 100%" in so, f"rail hit expected, got:\n{so}"
+
+
+def test_safezone_tiktok_rail_miss_above(tmp):
+    so = safe_run(tmp, "tiktok-infeed", [900, 500, 940, 540])
+    assert "0 of 1 text boxes overlap" in so, f"upper-right text must not be flagged, got:\n{so}"
+
+
+def test_safezone_tiktok_left_120(tmp):
+    so = safe_run(tmp, "tiktok-infeed", [100, 800, 160, 840])
+    assert "left " in so and "1 of 1 text boxes overlap" in so, f"x=100 must hit left 120, got:\n{so}"
+
+
+def test_safezone_shorts_bottom_1300(tmp):
+    so = safe_run(tmp, "youtube-shorts", [300, 1300, 400, 1340])
+    assert "bottom 100%" in so, f"y=1300 must hit the Shorts bottom zone (starts 1248), got:\n{so}"
+
+
+def test_safezone_list_shows_rail(tmp):
+    rc, so, se = script("safe_zone_check.py", "--list")
+    assert rc == 0 and "right_rail" in so, f"--list must show the TikTok rail, got:\n{so}"
+    assert "same as TikTok" not in so
+
+
+def test_safezone_warning_printed_once_before_results(tmp):
+    for plat in ("meta-stories-reels", "tiktok-infeed", "youtube-shorts"):
+        so = safe_run(tmp, plat, [300, 1300, 400, 1340])
+        want = (f"APPROXIMATE zone: values are practitioner estimates, not published numbers from {plat}. "
+                "A flag means check it, not proof. Verify in the platform's own preview before publishing.")
+        assert so.count(want) == 1, f"{plat}: warning should appear exactly once, got:\n{so}"
+        assert so.index(want) < so.index("text boxes overlap"), f"{plat}: warning must come before results"
+
+
 # ---------------------------------------------------------------- video
 def make_video(path, w=1280, h=720, rotate=None, secs=2):
     need_bin("ffmpeg")

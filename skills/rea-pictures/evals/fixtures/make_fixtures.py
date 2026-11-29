@@ -50,8 +50,12 @@ CJK_INDEX = {"cjk-jp": "JP", "cjk-sc": "SC"}
 ZONES = {  # name: (top, bottom, left, right) as fractions
     "meta-stories-reels": (0.14, 0.35, 0.06, 0.06),
     "meta-reels-disclaimer": (0.14, 0.40, 0.06, 0.06),
-    "tiktok-infeed": (240 / 1920, 660 / 1920, 60 / 1080, 140 / 1080),
-    "youtube-shorts": (0.15, 0.25, 0.05, 0.15),
+    "tiktok-infeed": (240 / 1920, 660 / 1920, 120 / 1080, 120 / 1080),
+    "youtube-shorts": (288 / 1920, 672 / 1920, 48 / 1080, 192 / 1080),
+}
+# Extra rectangles anchored bottom-right: (x_from_right, y_from_bottom) as fractions.
+EXTRA = {
+    "tiktok-infeed": [(180 / 1080, 1080 / 1920)],
 }
 
 
@@ -164,8 +168,11 @@ def palette_fixture(out, files, name, size, rects):
 # --------------------------------------------------------------- safe zone
 def zone_rects(plat, W, H):
     t, b, l, r = ZONES[plat]
-    return [[0, 0, W, round(t * H)], [0, H - round(b * H), W, H],
-            [0, 0, round(l * W), H], [W - round(r * W), 0, W, H]]
+    rects = [[0, 0, W, round(t * H)], [0, H - round(b * H), W, H],
+             [0, 0, round(l * W), H], [W - round(r * W), 0, W, H]]
+    for xr, yb in EXTRA.get(plat, []):
+        rects.append([W - round(xr * W), H - round(yb * H), W, H])
+    return rects
 
 
 def overlaps(bb, z):
@@ -411,6 +418,17 @@ def main():
         {"label": "headline", "text": "SHOP THE LOOK", "xy": (150, 560), "size": 64, "fg": "#222222"},
         {"label": "rail", "text": "SALE", "xy": (960, 900), "size": 48, "fg": "#B03A2E"},
     ], [allf, allt]))
+    # Same x (872-942, left of TikTok's 120 px right margin, inside its 180 px rail span):
+    # upper right is not flagged for TikTok, the same x at y~1050 is (rail). Shorts flags both
+    # (right margin 192 px).
+    upper = {"meta-stories-reels": False, "meta-reels-disclaimer": False,
+             "tiktok-infeed": False, "youtube-shorts": True}
+    lower = {"meta-stories-reels": False, "meta-reels-disclaimer": False,
+             "tiktok-infeed": True, "youtube-shorts": True}
+    fx.append(safe_fixture(out, files, "safe_tiktok_rail_split", "#EBF5FB", [
+        {"label": "upper_right", "text": "ON", "xy": (872, 500), "size": 44, "fg": "#1B2631"},
+        {"label": "rail_height", "text": "ON", "xy": (872, 1050), "size": 44, "fg": "#1B2631"},
+    ], [upper, lower]))
 
     fx.append(contrast_fixture(out, files, "contrast_pairs"))
 

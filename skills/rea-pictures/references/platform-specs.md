@@ -10,19 +10,19 @@ Last verified: 2026-11. Specs change often; treat numbers as a starting point an
 - Which script checks what
 
 ## Meta (Facebook / Instagram)
-- Stories / Reels / 9:16 feed video safe zone [P]: keep text, logo and CTA out of the top 14%, the bottom 35% and 6% on each side. With a disclaimer or extra UI, treat the bottom 40% as unsafe. Some older Facebook pages say 20% at the bottom; design for 35%.
+- Stories / Reels / 9:16 feed video safe zone [H], practitioner-reported, unverified: keep text, logo and CTA out of the top 14%, the bottom 35% and 6% on each side. With a disclaimer or extra UI, treat the bottom 40% as unsafe (one practitioner source). Five practitioner sites repeat these numbers and appear to share one origin; Meta's help pages could not be read. Some older Facebook pages say 20% at the bottom; design for 35%.
 - Text share [P]: Meta removed its 20% text rule, but its Help Center still says images with less than 20% text tend to perform better. Use as a guide, not a rule.
 - Common ratios [H]: 1:1 and 4:5 for feed, 9:16 for Stories / Reels, 1.91:1 for link ads.
 
 ## TikTok
 - Recommended canvas [P]: 9:16, 1080x1920.
-- Safe zones [P]: TikTok publishes them as downloadable templates, and they change with caption length and add-ons (music bar, buttons, shop tags). Third-party pixel margins on 1080x1920 conflict (for example top 130-240, bottom 480-660, right 140+). Use the larger values and mark them approximate.
+- Safe zones [H], approximate: TikTok publishes them as downloadable templates, and they change with caption length and add-ons (music bar, buttons, shop tags). On 1080x1920 the script uses top 240, bottom 660, left 120, right 120, plus a lower-right icon rail 180 px wide covering the bottom 1080 px. Two practitioner sources (ManyPixels, AdNabu) derived these from TikTok's in-feed template; neither is TikTok text. Other third-party margins conflict (for example top 130-240, bottom 480-660). A longer caption or a product anchor pushes the bottom margin higher (ManyPixels measured 812 to 1014 px); the script does not model that.
 - Content guidance [P]: state the content proposition in the first 3 seconds, hook within the first 6 seconds, 5-10 on-screen words per second, use captions.
 - Early branding [P]: a TikTok x System1 study (May 2025, 8,000 heavy users, 6 countries) found ads with brand recognition in the first 2 seconds generated 57% more happiness and 19% less attention decay; well-branded early content gave +25% brand choice. Industry-commissioned, directional.
 
 ## YouTube
 - Thumbnail [P]: 1280x720, 16:9. It is judged at small sizes (suggested-video lists, mobile search), so test readability at roughly 150 px wide.
-- Shorts [P]: 9:16 vertical. Keep text and logo clear of the bottom caption/channel area and right-hand button column; use the same conservative margins as TikTok [H].
+- Shorts: 9:16 vertical. Keep text and logo clear of the bottom caption/channel area and right-hand button column. The script uses top 288, bottom 672, left 48, right 192 on 1080x1920 [H], practitioner, unverified: derived from Google's ad safe-area graphic and repeated across several sites, and Google gives no margins in text. Organic Shorts may be looser.
 - Attention [R]: one eye-tracking study of YouTube search results (Bitzenbauer et al., arXiv 2307.16326; 24 German pre-service physics teachers) found thumbnails got 35.39% of dwell time versus 9.58% for titles. Small, specialized sample: directional only.
 - Blog claims such as "faces raise CTR 20-30%" are [H], not facts.
 

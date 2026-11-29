@@ -1,6 +1,25 @@
 # Changelog
 
-All versions were released on 2026-11-28. Newest first.
+Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0 on 2026-11-29. Newest first.
+
+## 1.5.0: TikTok and Shorts safe zones, Meta values marked practitioner
+
+Why: a check of the safe-zone numbers (29 Nov 2026) found that none of them could be confirmed against an official platform page. Meta's help pages could not be read, TikTok prints its numbers only in template zips, and Google prints Shorts margins only in a graphic. All figures are practitioner-reported. The check also found three real problems in the script: TikTok's left margin was half the template value, its right margin ignored the icon rail, and the Shorts row had no source.
+
+Changes
+- `safe_zone_check.py`, TikTok in-feed: top 240, bottom 660, left 120, right 120 (was left 60, right 140), plus a lower-right icon rail 180 px wide covering the bottom 1080 px of a 1080x1920 frame. Template-derived by two practitioner sources (ManyPixels, AdNabu); approximate.
+- Platforms can now carry an optional `extra` list of rectangles anchored to the bottom-right corner. The TikTok rail uses it. `--frame`, the overlay, hit reporting and `--list` handle it.
+- `safe_zone_check.py`, YouTube Shorts: top 288, bottom 672, left 48, right 192 (was 15% / 25% / 5% / 15%, described as the same as TikTok). Practitioner, unverified; derived from Google's ad safe-area graphic; organic Shorts may be looser.
+- Meta values are unchanged (14% / 35% / 6%, and 40% bottom with a disclaimer). The "official (Meta)" label is now "practitioner-reported, unverified".
+- Every run prints one line before the results: "APPROXIMATE zone: values are practitioner estimates, not published numbers from <platform>. ..." `--list` prints it under each platform. The script has no JSON output, so there is nothing to keep valid.
+- `references/platform-specs.md`: Meta safe zone tagged [H] instead of [P]; TikTok and Shorts values and sources added; "same as TikTok" removed.
+- Not added: caption-aware or anchor variants for TikTok (ManyPixels measured a bottom margin of 812 to 1014 px with captions or an anchor). The script does not model them.
+- Version 1.5.0 in the plugin manifests, `gemini-extension.json`, SKILL.md metadata and the README badge.
+
+Tests
+- New fixture `safe_tiktok_rail_split`: short text at x 872-942, y 500 is not flagged for TikTok, the same text at y 1050 is (rail). `make_fixtures.py` and `ground_truth.json` regenerated; other fixture images are unchanged.
+- 6 new regression tests (37 in total): rail hit, rail miss above, left margin at x=100, Shorts bottom at y=1300, `--list` shows the rail, warning printed once before results. Reverting `safe_zone_check.py` to 1.4.1 fails 5 of them; the sixth (rail miss above) fails if the rail is made full height.
+- 52 of 52 lint checks, 37 of 37 regression tests, 43 of 44 fixture checks plus 1 known warning with EasyOCR (the English+Thai case). Safe-zone checks also pass 16 of 16 with Tesseract.
 
 ## 1.4.1: audit fixes
 

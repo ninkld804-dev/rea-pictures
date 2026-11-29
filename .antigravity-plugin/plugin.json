@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "rea-pictures",
   "displayName": "rea-pictures",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Reverse-engineers ads, thumbnails and short videos with parallel lenses to explain why they grab attention and how to make them better.",
   "logo": "images/icon.png",
   "suggestedPrompts": [

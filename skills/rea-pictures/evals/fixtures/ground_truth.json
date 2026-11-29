@@ -493,6 +493,49 @@
    ]
   },
   {
+   "id": "safe_tiktok_rail_split",
+   "kind": "safe_zone",
+   "file": "images/safe_tiktok_rail_split.png",
+   "size": [
+    1080,
+    1920
+   ],
+   "regions": [
+    {
+     "label": "upper_right",
+     "text": "ON",
+     "bbox": [
+      872,
+      515,
+      943,
+      548
+     ],
+     "flags": {
+      "meta-stories-reels": false,
+      "meta-reels-disclaimer": false,
+      "tiktok-infeed": false,
+      "youtube-shorts": true
+     }
+    },
+    {
+     "label": "rail_height",
+     "text": "ON",
+     "bbox": [
+      872,
+      1065,
+      943,
+      1098
+     ],
+     "flags": {
+      "meta-stories-reels": false,
+      "meta-reels-disclaimer": false,
+      "tiktok-infeed": true,
+      "youtube-shorts": true
+     }
+    }
+   ]
+  },
+  {
    "id": "contrast_pairs",
    "kind": "contrast",
    "file": "images/contrast_pairs.png",
