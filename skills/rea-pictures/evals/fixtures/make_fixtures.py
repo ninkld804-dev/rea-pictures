@@ -114,7 +114,7 @@ def text_kwargs(direction, lang):
 
 # ---------------------------------------------------------------- OCR text
 def ocr_fixture(out, files, name, text, role, size, fg, bg, lang, langs, script,
-                direction="ltr", pad=50, noise=0.0, rng=None, note=""):
+                direction="ltr", pad=50, noise=0.0, rng=None, note="", case_insensitive_reason=None):
     font = load_font(role, size)
     kw = text_kwargs(direction, lang if direction == "rtl" else None)
     probe = Image.new("RGB", (10, 10))
@@ -129,7 +129,13 @@ def ocr_fixture(out, files, name, text, role, size, fg, bg, lang, langs, script,
         arr += rng.normal(0, noise, arr.shape)
         img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
     rel = save(img, out, f"images/{name}.png", files)
+    extra = {}
+    if case_insensitive_reason:
+        # Only fixtures marked like this may be downgraded from FAIL to WARN when the letters
+        # are right and only the case is wrong (run_checks.py check_ocr).
+        extra = {"case_insensitive_ok": True, "case_insensitive_reason": case_insensitive_reason}
     return {
+        **extra,
         "id": name, "kind": "ocr", "file": rel, "size": [w, h],
         "text": text, "bbox": [int(v) for v in bbox], "lang": lang, "langs": langs,
         "script": script, "cer_max": 0.10 if script == "latin" else 0.25,
@@ -372,7 +378,9 @@ def main():
     O("ocr_mixed_en_ja", T["mixed_en_ja"], "cjk-jp", 60, "#000000", "#FFE082", "mixed", "en,ja", "mixed",
       note="English plus Japanese in one line")
     O("ocr_mixed_en_th", T["mixed_en_th"], "thai-latin-bold", 64, "#FFFFFF", "#1565C0", "mixed", "en,th", "mixed",
-      note="English plus Thai in one line, light on dark")
+      note="English plus Thai in one line, light on dark",
+      case_insensitive_reason="EasyOCR's Thai model has no uppercase Latin letters and returns the English "
+                              "part in lowercase; letters are right, only case is lost (documented engine limit)")
 
     # Palette fixtures: flat colors, known areas.
     fx.append(palette_fixture(out, files, "palette_2", (400, 400), [

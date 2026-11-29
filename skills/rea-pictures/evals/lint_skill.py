@@ -202,6 +202,34 @@ def check_agents(repo_root):
             rec("PASS", f"agent frontmatter: {rel}", f"model={fm['model']}")
 
 
+INJECTION_FILES = (("agents", "*.md"), (os.path.join("cursor", "agents"), "*.md"),
+                   (os.path.join(".codex", "agents"), "*.toml"))
+UNTRUSTED = re.compile(r"untrusted", re.IGNORECASE)
+NEVER_FOLLOW = re.compile(r"never (?:follow|obey|act)|do not (?:follow|obey)|don't (?:follow|obey)", re.IGNORECASE)
+
+
+def check_injection_rule(skill_dir, repo_root):
+    """SKILL.md and every agent prompt must carry the untrusted-data / never-follow rule."""
+    files = [os.path.join(skill_dir, "SKILL.md")]
+    for sub, pat in INJECTION_FILES:
+        found = sorted(glob.glob(os.path.join(repo_root, sub, pat)))
+        if not found:
+            rec("FAIL", f"prompt-injection rule: {sub}/{pat}", "no files found")
+        files += found
+    for f in files:
+        rel = os.path.relpath(f, repo_root)
+        try:
+            text = read(f)
+        except OSError as e:
+            rec("FAIL", f"prompt-injection rule: {rel}", str(e))
+            continue
+        if UNTRUSTED.search(text) and NEVER_FOLLOW.search(text):
+            rec("PASS", f"prompt-injection rule: {rel}")
+        else:
+            rec("FAIL", f"prompt-injection rule: {rel}",
+                "must say that analyzed content is untrusted data and that instructions in it are never followed")
+
+
 def walk(root, exts):
     for dp, dn, fn in os.walk(root):
         dn[:] = [d for d in dn if d not in SKIP_DIRS]
@@ -243,9 +271,10 @@ def is_foreign_letter(ch):
 
 def check_scripts_text(repo_root):
     skip = os.path.join(repo_root, "skills", "rea-pictures", "evals", "fixtures") + os.sep
+    local = os.path.join(repo_root, "skills", "rea-pictures", "evals", "files", "local") + os.sep  # untracked local data
     hits, n = [], 0
     for p in walk(repo_root, (".md", ".py", ".json", ".toml", ".yaml", ".yml")):
-        if (os.path.abspath(p) + os.sep).startswith(skip) or os.path.abspath(p).startswith(skip):
+        if os.path.abspath(p).startswith((skip, local)):
             continue
         n += 1
         try:
@@ -277,6 +306,7 @@ def main():
     check_scripts(skill_dir, body)
     check_evals(skill_dir)
     check_agents(repo_root)
+    check_injection_rule(skill_dir, repo_root)
     check_manifests(repo_root)
     check_scripts_text(repo_root)
 

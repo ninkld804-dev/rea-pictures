@@ -246,6 +246,8 @@
    "note": "English plus Japanese in one line"
   },
   {
+   "case_insensitive_ok": true,
+   "case_insensitive_reason": "EasyOCR's Thai model has no uppercase Latin letters and returns the English part in lowercase; letters are right, only case is lost (documented engine limit)",
    "id": "ocr_mixed_en_th",
    "kind": "ocr",
    "file": "images/ocr_mixed_en_th.png",

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Full mode needs a subagent tool (Claude Code Agent/Task). Scripts need Python 3.10+, Pillow and numpy; OCR needs easyocr or tesseract with the language packs you need; saliency needs opencv-contrib-python; video needs ffmpeg. Every script is optional.
 metadata:
   author: ninkld804-dev
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # rea-pictures: reverse-engineer pictures
@@ -37,7 +37,7 @@ python scripts/ocr_text.py IMG --out ocr.json                # text boxes, text_
 python scripts/safe_zone_check.py IMG --platform P --boxes ocr.json --overlay safezone.png   # 9:16 placements
 python scripts/thumb_sim.py IMG --boxes ocr.json --sheet thumbs.png --json                 # small-size readability, per-box contrast
 python scripts/saliency.py IMG --boxes ocr.json --overlay saliency.png --json              # predicted attention hotspots
-python scripts/video_frames.py VIDEO --out frames/           # hook frames 0-3 s, cuts, manifest
+python scripts/video_frames.py VIDEO --out frames/           # hook frames 0-3 s, cuts, manifest (add --force to reuse a folder)
 ```
 OCR is a helper, not ground truth. On real ads Tesseract missed far more text than EasyOCR (see README, Testing), both miss stylized lettering, and both confuse 0 and O in numbers ("1OOM" for "100M"). Always compare the OCR output with what you see and correct it, saying so.
 

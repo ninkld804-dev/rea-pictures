@@ -24,12 +24,15 @@ import argparse
 import json
 import os
 import sys
+import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import numpy as np
 except ImportError:
     sys.exit("ERROR: numpy is not installed. Run: pip install numpy")
+from PIL import Image, ImageOps
+
 from _common import load_image
 
 OCR_MAX_SIDE = 3000  # larger images are downscaled for OCR; boxes are scaled back
@@ -64,18 +67,11 @@ def run_easyocr(arr, langs):
     return boxes, None
 
 
-def run_tesseract(img, langs):
-    try:
-        import pytesseract
-    except ImportError:
-        return None
-    lang = "+".join(LANG_TESS.get(l, l) for l in langs)
-    try:
-        d = pytesseract.image_to_data(img, lang=lang, output_type=pytesseract.Output.DICT)
-    except pytesseract.TesseractNotFoundError:
-        return None
-    except Exception as e:
-        sys.exit(f"ERROR: tesseract failed (language data for '{lang}' installed?): {e}")
+def _tesseract_pass(img, lang, scale=1.0):
+    import pytesseract
+    src = img if scale == 1.0 else img.resize(
+        (max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+    d = pytesseract.image_to_data(src, lang=lang, output_type=pytesseract.Output.DICT)
     boxes = []
     for i, t in enumerate(d["text"]):
         t = t.strip()
@@ -86,7 +82,32 @@ def run_tesseract(img, langs):
         if not t or conf < 0:
             continue
         x, y, w, h = d["left"][i], d["top"][i], d["width"][i], d["height"][i]
-        boxes.append((t, conf / 100.0, [x, y, x + w, y + h]))
+        boxes.append((t, conf / 100.0, [x / scale, y / scale, (x + w) / scale, (y + h) / scale]))
+    return boxes
+
+
+# Tesseract 5.5 (Ubuntu 26.04) returns nothing at all for some images at their native
+# size (the Arabic fixture) but reads the same image fine at 0.75x or 2x. An empty
+# result is retried at these scales; boxes are mapped back to the analysis image.
+RETRY_SCALES = (0.75, 2.0, 0.5)
+
+
+def run_tesseract(img, langs):
+    try:
+        import pytesseract
+    except ImportError:
+        return None
+    lang = "+".join(LANG_TESS.get(l, l) for l in langs)
+    try:
+        boxes = _tesseract_pass(img, lang)
+        for s in RETRY_SCALES:
+            if boxes:
+                break
+            boxes = _tesseract_pass(img, lang, s)
+    except pytesseract.TesseractNotFoundError:
+        return None
+    except Exception as e:
+        sys.exit(f"ERROR: tesseract failed (language data for '{lang}' installed?): {e}")
     return boxes
 
 
@@ -125,6 +146,32 @@ def ink_boxes(gray, x0, y0, x1, y1, ink_delta=40.0, gap_frac=0.25):
     return out or [(x0, y0, x1, y1)]
 
 
+def is_plain_file(path, ld):
+    """True when the file on disk already matches the analysis image pixel for pixel."""
+    try:
+        with Image.open(path) as im:
+            orientation = im.getexif().get(0x0112, 1)
+            return (im.format in ("JPEG", "PNG", "BMP") and im.mode in ("RGB", "L")
+                    and orientation in (0, 1) and ld.scale == 1.0 and ld.alpha is None)
+    except Exception:
+        return False
+
+
+def _confident_chars(boxes):
+    return sum(len(t) for t, conf, _ in boxes if conf >= CONF_MIN)
+
+
+def _underlying_rgb(path, size):
+    """The image with its alpha channel ignored (the colors stored under transparent pixels), or None."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+        return im if im.size == size else im.resize(size, Image.LANCZOS)
+    except Exception:
+        return None
+
+
 def analyze(path, langs):
     ld = load_image(path, max_side=OCR_MAX_SIDE)
     img = ld.img
@@ -133,12 +180,35 @@ def analyze(path, langs):
 
     engine = "easyocr"
     fallback_reason = None
-    raw, fallback_reason = run_easyocr(np.asarray(img), langs)
+    alpha_pick = None
+    # Hand EasyOCR the original file when it needs no conversion: EasyOCR decodes
+    # files with OpenCV, and the slightly different pixels from a Pillow decode cost
+    # accuracy on real ads ("DAY #97" read as "DAY #9J7" at confidence 0.43).
+    # Rotated, unusual-mode, transparent or downscaled images go in as the normalized
+    # array, which is what fixed the crashes on those inputs.
+    plain = is_plain_file(path, ld)
+    raw = None
+    if plain:
+        raw, fallback_reason = run_easyocr(path, langs)
+    # Retry with the array if the file path failed at runtime; (None, None) means
+    # easyocr is not installed, so go straight to the Tesseract fallback.
+    if raw is None and (not plain or fallback_reason is not None):
+        raw, fallback_reason = run_easyocr(np.asarray(img), langs)
     if raw is None:
         engine = "pytesseract"
         raw = run_tesseract(img, langs)
         if raw is None:
             _no_engine(fallback_reason)
+        if ld.has_alpha:
+            # Tesseract's page layout analysis is sensitive to what sits behind transparent
+            # pixels (a poster cut-out on pure white lost 2 of 11 lines on a real image that
+            # reads better on its stored colors). Read both and keep the one with more
+            # confident text.
+            alt_img = _underlying_rgb(path, img.size)
+            alt = run_tesseract(alt_img, langs) if alt_img is not None else None
+            if alt is not None and _confident_chars(alt) > _confident_chars(raw):
+                raw = alt
+                alpha_pick = "stored colors under transparent pixels"
 
     gray = np.asarray(img.convert("L"), dtype=np.float32)
     mask = np.zeros((aH, aW), dtype=bool)
@@ -178,6 +248,8 @@ def analyze(path, langs):
         summary["flags"].append("easyocr_fallback")
     if ld.has_alpha:
         summary["note_alpha"] = "transparency composited on white before OCR"
+        if alpha_pick:
+            summary["note_alpha"] += f"; Tesseract read the {alpha_pick} instead (more confident text)"
     if engine == "easyocr" and "th" in [l.lower() for l in langs] and len(langs) > 1:
         summary["flags"].append("latin_case_unreliable")
         summary["case_note"] = "EasyOCR's Thai model returns Latin letters in lowercase; check capitalization by eye"

@@ -142,9 +142,11 @@ def check_ocr(fx, tmp):
         c = cer(fx["text"], hyp)
         detail = f"CER {c:.3f} (max {fx['cer_max']}, langs {fx['langs']}); got {hyp!r}"
         status = "PASS" if c <= fx["cer_max"] else "FAIL"
-        if status == "FAIL" and cer(fx["text"].casefold(), hyp.casefold()) <= fx["cer_max"]:
-            # Letters right, case wrong: a known EasyOCR limit (its Thai model has no
-            # uppercase Latin letters). Report it, don't hide it, but don't fail CI on it.
+        if (status == "FAIL" and fx.get("case_insensitive_ok") is True
+                and cer(fx["text"].casefold(), hyp.casefold()) <= fx["cer_max"]):
+            # Letters right, case wrong, and the fixture is explicitly marked in ground_truth.json
+            # (a known EasyOCR limit: its Thai model has no uppercase Latin letters). Report it,
+            # don't hide it, but don't fail CI on it. Every other fixture fails on case errors.
             status = "WARN"
             detail += f"; case-insensitive CER {cer(fx['text'].casefold(), hyp.casefold()):.3f} (engine lost letter case)"
         record("ocr_cer", fx["id"], status, detail, round(c, 3), f"<= {fx['cer_max']}")
@@ -297,7 +299,8 @@ def check_saliency(fx, tmp):
 def check_video(fx, tmp):
     def body():
         out = os.path.join(tmp, "frames")
-        rc, so, se = run("video_frames.py", os.path.join(FIX, fx["file"]), "--out", out)
+        # --force: with --keep the folder (and its manifest.json) survives to the next run
+        rc, so, se = run("video_frames.py", os.path.join(FIX, fx["file"]), "--out", out, "--force")
         need_ok(rc, se, "video_frames.py")
         with open(os.path.join(out, "manifest.json"), encoding="utf-8") as f:
             m = json.load(f)

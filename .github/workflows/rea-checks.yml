@@ -26,7 +26,14 @@ jobs:
           sudo apt-get install -y \
             tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa tesseract-ocr-vie \
             tesseract-ocr-jpn tesseract-ocr-chi-sim tesseract-ocr-ara tesseract-ocr-tha \
-            ffmpeg fonts-noto-core fonts-noto-cjk fonts-thai-tlwg
+            ffmpeg fonts-dejavu-core fonts-noto-core fonts-noto-cjk fonts-thai-tlwg
+
+      - name: Show OCR and video tool versions
+        # ubuntu-latest moves (24.04 shipped Tesseract 5.3, 26.04 ships 5.5); keep the versions in the log.
+        run: |
+          tesseract --version
+          tesseract --list-langs
+          ffmpeg -version | head -1
 
       - name: Install Python packages
         run: |
