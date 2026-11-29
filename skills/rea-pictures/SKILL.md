@@ -5,7 +5,7 @@ license: MIT
 compatibility: Full mode needs a subagent tool (Claude Code Agent/Task). Scripts need Python 3.10+, Pillow and numpy; OCR needs easyocr or tesseract with the language packs you need; saliency needs opencv-contrib-python; video needs ffmpeg. Every script is optional.
 metadata:
   author: ninkld804-dev
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # rea-pictures: reverse-engineer pictures

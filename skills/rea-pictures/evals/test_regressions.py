@@ -314,7 +314,7 @@ def test_bad_boxes_no_traceback(tmp):
         no_traceback(rc, so, se, name)
 
 
-# ------------------------------------------------------ safe-zone values (1.5.0)
+# ------------------------------------------------------ safe-zone values (1.5.0, 1.5.1)
 def safe_run(tmp, platform, bbox, *extra):
     """Run safe_zone_check.py on a blank 1080x1920 image with one hand-made box."""
     need("PIL", "numpy")
@@ -356,13 +356,40 @@ def test_safezone_list_shows_rail(tmp):
     assert "same as TikTok" not in so
 
 
+def test_safezone_tiktok_rail_300_wide(tmp):
+    # x 800-850 is inside the 300 px rail (x >= 780) and left of the right margin (x >= 960).
+    # Under the 1.5.0 value (180 px, x >= 900) this box was not flagged.
+    so = safe_run(tmp, "tiktok-infeed", [800, 1300, 850, 1340])
+    assert "right_rail 100%" in so, f"x 800-850 at y 1300 must hit the 300 px rail, got:\n{so}"
+
+
+def test_safezone_meta_rail(tmp):
+    # Meta's lower-right area: x >= 853 (21% of 1080), y >= 1152 (40% of 1920 from the bottom).
+    # x 900-1000 overlaps the right margin only from x 1015, so the rail alone flags it at y 1300.
+    so = safe_run(tmp, "meta-stories-reels", [900, 1300, 1000, 1340])
+    assert "right_rail 100%" in so, f"Meta rail hit expected at y 1300, got:\n{so}"
+    so = safe_run(tmp, "meta-stories-reels", [900, 800, 1000, 840])
+    assert "0 of 1 text boxes overlap" in so, f"Meta box at y 800 must not be flagged, got:\n{so}"
+
+
 def test_safezone_warning_printed_once_before_results(tmp):
-    for plat in ("meta-stories-reels", "tiktok-infeed", "youtube-shorts"):
+    official = {
+        "meta-stories-reels": "official Meta Business Help diagram",
+        "tiktok-infeed": "official TikTok template (In-Feed Standard LTR), measured",
+        "youtube-shorts": "official Google ad safe zone (vertical video ads); organic Shorts may be looser",
+    }
+    for plat, src in official.items():
         so = safe_run(tmp, plat, [300, 1300, 400, 1340])
-        want = (f"APPROXIMATE zone: values are practitioner estimates, not numbers the platform publishes ({plat}). "
-                "A flag means check it, not proof. Verify in the platform's own preview before publishing.")
-        assert so.count(want) == 1, f"{plat}: warning should appear exactly once, got:\n{so}"
-        assert so.index(want) < so.index("text boxes overlap"), f"{plat}: warning must come before results"
+        want = (f"Zone from {src}. Platform UI changes over time and varies by caption length and "
+                "ad add-ons; a flag means check it in the platform preview.")
+        assert so.count(want) == 1, f"{plat}: note should appear exactly once, got:\n{so}"
+        assert so.index(want) < so.index("text boxes overlap"), f"{plat}: note must come before results"
+        assert "APPROXIMATE" not in so, f"{plat}: official zones must not print the approximate warning"
+    plat = "meta-reels-disclaimer"
+    so = safe_run(tmp, plat, [300, 1300, 400, 1340])
+    want = (f"APPROXIMATE zone: values are practitioner estimates, not numbers the platform publishes ({plat}). "
+            "A flag means check it, not proof. Verify in the platform's own preview before publishing.")
+    assert so.count(want) == 1 and so.index(want) < so.index("text boxes overlap"), f"{plat}: got:\n{so}"
 
 
 # ---------------------------------------------------------------- video

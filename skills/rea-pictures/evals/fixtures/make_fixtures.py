@@ -55,7 +55,8 @@ ZONES = {  # name: (top, bottom, left, right) as fractions
 }
 # Extra rectangles anchored bottom-right: (x_from_right, y_from_bottom) as fractions.
 EXTRA = {
-    "tiktok-infeed": [(180 / 1080, 1080 / 1920)],
+    "meta-stories-reels": [(0.21, 0.40)],
+    "tiktok-infeed": [(300 / 1080, 1080 / 1920)],
 }
 
 
@@ -418,8 +419,9 @@ def main():
         {"label": "headline", "text": "SHOP THE LOOK", "xy": (150, 560), "size": 64, "fg": "#222222"},
         {"label": "rail", "text": "SALE", "xy": (960, 900), "size": 48, "fg": "#B03A2E"},
     ], [allf, allt]))
-    # Same x (872-942, left of TikTok's 120 px right margin, inside its 180 px rail span):
-    # upper right is not flagged for TikTok, the same x at y~1050 is (rail). Shorts flags both
+    # Same x (872-942, left of TikTok's 120 px right margin, inside its 300 px rail span, x >= 780):
+    # upper right (y~500, above the rail top at y=840) is not flagged for TikTok, the same x at y~1050
+    # is (rail). Meta's rail (x >= 853, y >= 1152) starts below both boxes. Shorts flags both
     # (right margin 192 px).
     upper = {"meta-stories-reels": False, "meta-reels-disclaimer": False,
              "tiktok-infeed": False, "youtube-shorts": True}

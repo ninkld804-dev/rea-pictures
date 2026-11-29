@@ -1,6 +1,25 @@
 # Changelog
 
-Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0 on 2026-11-29. Newest first.
+Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0 and 1.5.1 on 2026-11-29. Newest first.
+
+## 1.5.1: safe zones measured from official TikTok, Google and Meta templates
+
+Why: 1.5.0 used practitioner numbers because the official files had not been read. They have now been checked, and one value was wrong. The TikTok rail in 1.5.0 was 120 px too narrow: the practitioner "180 px column" was measured beyond the 120 px right margin, not from the right edge.
+
+Changes
+- `safe_zone_check.py`, TikTok in-feed: the lower-right rail is now 300 px wide, measured from the right edge, and 1080 px tall from the bottom. Other values (top 240, bottom 660, left 120, right 120) are confirmed. Measured from TikTok's official In-Feed Standard LTR template (Feed.png, 2880x5120, drawn in 720x1280 units).
+- `safe_zone_check.py`, Meta Stories/Reels: gained the lower-right rail that Meta's official diagram shows, 21% of the width from the right edge and 40% of the height from the bottom. The top 14%, bottom 35% and sides 6% are confirmed. The note mentions the "safe zone guide" overlay in Ads Manager.
+- `meta-reels-disclaimer` (full-width 40% bottom) is not on Meta's page and was most likely a misreading of the 40% rail. The key stays for backward compatibility; its note now calls it a stricter, unofficial option.
+- YouTube Shorts: values unchanged (top 288, bottom 672, left 48, right 192) and now confirmed against the safe zone image on Google's About video ad specs page. They are ad margins; organic Shorts may be looser.
+- Platforms with official values now print "Zone from <source>. Platform UI changes over time and varies by caption length and ad add-ons; a flag means check it in the platform preview." Only `meta-reels-disclaimer` still prints the approximate warning.
+- `references/platform-specs.md`: TikTok, YouTube and Meta sections give the official numbers and how they were measured, tagged [P]; the "could not be verified" wording is removed.
+- The official template files and screenshots are not copied into the repo.
+- Version 1.5.1 in the manifests, SKILL.md metadata and the README badge.
+
+Tests
+- New regression tests: a TikTok box at x 800-850, y 1300 is flagged (it passed under the 180 px rail); a Meta box at x 900-1000, y 1300 is flagged by the new rail and the same box at y 800 is not. Each was checked by reverting its value and confirming it fails.
+- The warning-text test now expects the official-source line for Meta, TikTok and Shorts, and the approximate warning for `meta-reels-disclaimer`.
+- `make_fixtures.py` zone copies updated and fixtures regenerated. Ground truth is unchanged: in `safe_tiktok_rail_split` the upper box (y 500) sits above the rail top (y 840) and outside the right margin, and the lower box (y 1050) is in the rail, so the split test still holds.
 
 ## 1.5.0: TikTok and Shorts safe zones, Meta values marked practitioner
 

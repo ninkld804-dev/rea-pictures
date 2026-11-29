@@ -27,29 +27,37 @@ from _common import load_boxes, load_image
 PLATFORMS = {
     "meta-stories-reels": {
         "top": 0.14, "bottom": 0.35, "left": 0.06, "right": 0.06,
-        "source": "practitioner-reported, unverified",
-        "note": "Meta Stories/Reels: keep ~14% top, ~35% bottom, ~6% sides free. "
-                "Repeated by five practitioner sites; Meta's own help pages could not be read.",
+        "extra": [{"name": "right_rail", "x_from_right": 0.21, "y_from_bottom": 0.40}],
+        "source": "official Meta Business Help diagram",
+        "official": True,
+        "note": "Meta safe zones for 9:16 ads in Stories, Reels, Feed and Facebook in-stream Reels "
+                "(Instagram 9:16 feed video uses the same): top 14%, bottom 35%, left 6%, right 6%, plus a "
+                "lower-right area 21% of the width from the right edge and 40% of the height from the bottom. "
+                "Ads Manager also has a \"safe zone guide\" overlay toggle.",
     },
     "meta-reels-disclaimer": {
         "top": 0.14, "bottom": 0.40, "left": 0.06, "right": 0.06,
-        "source": "practitioner-reported, unverified",
-        "note": "Meta Reels with disclaimer/long caption: bottom zone grows to ~40% "
-                "(one practitioner source; Meta's own help pages could not be read).",
+        "source": "unofficial stricter option, not on Meta's page",
+        "official": False,
+        "note": "Stricter, unofficial option: full-width 40% bottom zone. Meta's page does not give this; it was "
+                "most likely a misreading of the 40% lower-right area. Kept for backward compatibility; "
+                "meta-stories-reels now matches Meta's diagram.",
     },
     "tiktok-infeed": {
         "top": 240 / 1920, "bottom": 660 / 1920, "left": 120 / 1080, "right": 120 / 1080,
-        "extra": [{"name": "right_rail", "x_from_right": 180 / 1080, "y_from_bottom": 1080 / 1920}],
-        "source": "template-derived by two practitioners, approximate",
+        "extra": [{"name": "right_rail", "x_from_right": 300 / 1080, "y_from_bottom": 1080 / 1920}],
+        "source": "official TikTok template (In-Feed Standard LTR), measured",
+        "official": True,
         "note": "TikTok in-feed, from 1080x1920: top 240px, bottom 660px, left 120px, right 120px, "
-                "plus a lower-right icon rail 180px wide covering the bottom 1080px. "
-                "Template-derived by two practitioner sources (ManyPixels, AdNabu); approximate.",
+                "plus a lower-right unsafe column 300px wide (measured from the right edge, margin included) "
+                "covering the bottom 1080px. Measured from TikTok's official In-Feed Standard LTR template.",
     },
     "youtube-shorts": {
         "top": 288 / 1920, "bottom": 672 / 1920, "left": 48 / 1080, "right": 192 / 1080,
-        "source": "practitioner, unverified",
-        "note": "YouTube Shorts, from 1080x1920: top 288px, bottom 672px, left 48px, right 192px. "
-                "Practitioner, unverified; derived from Google's ad safe-area graphic; "
+        "source": "official Google ad safe zone (vertical video ads); organic Shorts may be looser",
+        "official": True,
+        "note": "YouTube vertical video ads, from 1080x1920: top 288px, bottom 672px, left 48px, right 192px. "
+                "From the safe zone image on Google's About video ad specs page; "
                 "organic Shorts may be looser.",
     },
 }
@@ -57,6 +65,10 @@ FOOTER = "Confirm in the platform's own preview; UI layouts change."
 
 
 def warning_text(name):
+    p = PLATFORMS[name]
+    if p.get("official"):
+        return (f"Zone from {p['source']}. Platform UI changes over time and varies by caption length and "
+                "ad add-ons; a flag means check it in the platform preview.")
     return (f"APPROXIMATE zone: values are practitioner estimates, not numbers the platform publishes ({name}). "
             "A flag means check it, not proof. Verify in the platform's own preview before publishing.")
 
