@@ -19,8 +19,6 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-![A made-up sale ad, the safe-zone and attention overlays the scripts produce, and the resulting teardown card](images/demo.png)
-
 rea-pictures is an [Agent Skill](https://agentskills.io) for Claude Code, Codex, Cursor, Gemini CLI and other agents. Give it an ad, thumbnail, poster, product image or short video. It measures the visual first (text, colors, contrast, readability at small sizes, platform safe zones), then explains what works, what doesn't and what to change. Every claim says where it comes from.
 
 ## Quick start
@@ -192,7 +190,7 @@ Details: [docs/TESTING.md](docs/TESTING.md). Changes per version: [CHANGELOG.md]
 
 ## Repository layout
 ```
-images/                banner, demo, social preview and plugin icon
+images/                banner, social preview and plugin icon
 docs/TESTING.md        full test methods and results
 CHANGELOG.md           changes and results per version
 .claude-plugin/        Claude Code plugin + marketplace
