@@ -10,7 +10,7 @@ Platform: [ ] · Audience: [ ] · Goal: [ ]
 2. [reason]: [visible element]
 3. [reason]: [visible element]
 
-## 3. Why this tone
+## 3. Why this tone (likely reasons)
 - Palette: [hex + share]
 - Mood: [max 3 words]
 - Who it speaks to / category convention: [ ]

@@ -769,6 +769,35 @@ def test_run_checks_only_bogus(tmp):
     assert "ocr_" in se + so, "valid names not listed"
 
 
+def test_check_report_intent_as_fact_flagged(tmp):
+    text = full_report(**{"3": "Why this tone\n- Warm [H]\nThe designer chose red to signal a sale."})
+    rc, so, se = report_errors(text, tmp)
+    assert rc == 1 and "intent stated as fact" in so, so + se
+
+
+def test_check_report_hedged_intent_passes(tmp):
+    text = full_report(**{"3": "Why this tone (likely reasons)\n- The red was probably chosen to signal a sale [H]\n"
+                               "The brand wanted a warm feel, which seems likely."})
+    rc, so, se = report_errors(text, tmp)
+    assert rc == 0, so + se
+
+
+def test_check_report_new_heading_passes(tmp):
+    text = full_report(**{"3": "Why this tone (likely reasons)\n- Warm [H]"})
+    text = re.sub(r"^## \d+\. ", "## ", text, flags=re.M)
+    assert "## Why this tone (likely reasons)" in text
+    rc, so, se = report_errors(text, tmp)
+    assert rc == 0, so + se
+
+
+def test_check_report_old_heading_passes(tmp):
+    text = full_report(**{"3": "Why this tone\n- Warm [H]"})
+    text = re.sub(r"^## \d+\. ", "## ", text, flags=re.M)
+    assert "## Why this tone\n" in text
+    rc, so, se = report_errors(text, tmp)
+    assert rc == 0, so + se
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
 
 

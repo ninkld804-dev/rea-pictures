@@ -32,6 +32,7 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - Temperature, saturation, brightness (use measured facts), lighting (hard/soft, high-key/low-key).
 - Mood words (max 3) and what creates each.
 - Why this tone: category convention (e.g. food = warm/saturated, finance = blue/clean, luxury = dark/low-saturation/gold, kids = bright primaries), platform norm, audience age/culture of the target market. See color-tone.md (cultural context notes) and regional-conventions.md.
+- Reminder: creator intent is never visible in the image. Write it as a likely reason ("probably chosen to ..."), tag it [H] or [R], never state it as fact.
 - Does the tone match the price point and promise? Note any mismatch.
 - Palette: use extract_palette.py output for hex, shares and contrast.
 
@@ -52,6 +53,7 @@ All lenses: tag every claim [R] research, [P] platform guidance, [H] practitione
 - Identity signal: who would think "this is for people like me"? Who is excluded?
 - Trust cues: faces, reviews, numbers, certifications, brand familiarity, realness vs polish.
 - Brand fluency: list distinctive assets present (logo, color, shape, character); would a viewer name the brand with the logo covered; is there a fluent device (recurring character/scenario)? See scoring-rubric.md.
+- Reminder: creator intent is never visible in the image. Write it as a likely reason ("probably chosen to ..."), tag it [H] or [R], never state it as fact.
 - Why this audience stops and acts now (or why they wouldn't).
 
 ## F. Weakness & improvement (medium tier)

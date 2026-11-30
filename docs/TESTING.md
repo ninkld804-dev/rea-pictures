@@ -1,6 +1,6 @@
 # Testing
 
-Last run: 2026-11-29, version 1.6.0, on Linux with Tesseract 5.3.4 and with EasyOCR 1.7.2. GitHub Actions runs the lint, fixture and regression checks on every push and pull request (`.github/workflows/rea-checks.yml`, Tesseract 5.5.0); the badge at the top shows the latest result. Before 1.4.1 every CI run failed, see "Independent audit" below.
+Last run: 2026-11-30, version 1.6.1, on Linux with Tesseract 5.3.4 and with EasyOCR 1.7.2. GitHub Actions runs the lint, fixture and regression checks on every push and pull request (`.github/workflows/rea-checks.yml`, Tesseract 5.5.0); the badge at the top shows the latest result. Before 1.4.1 every CI run failed, see "Independent audit" below.
 
 ## What is tested and the results
 
@@ -80,7 +80,7 @@ The result is one win each, so the six lenses did not prove more accurate than o
 
 ## Security and robustness (version 1.4.0)
 
-Two bug-hunting agents attacked the skill: one for security, one feeding unusual files to every script. Each finding came with a command that reproduces it. Every finding below has a regression test in `evals/test_regressions.py` (44 tests as of 1.6.0). Each test was checked by reverting its fix in a copy of the repo and confirming the test then fails (16 reverted fixes, all caught). The 6 safe-zone tests added in 1.5.0 were checked by reverting `safe_zone_check.py` to 1.4.1 (5 fail; the "rail miss above" test passes on the old values and fails if the rail is made full height, which is what it guards). The 2 tests added in 1.5.1 (TikTok rail 300 px wide, Meta lower-right rail) were each checked by reverting the value (TikTok rail back to 180 px, Meta rail removed); each time exactly that test failed and the other 38 passed. The warning-text test was updated for the new official-source line.
+Two bug-hunting agents attacked the skill: one for security, one feeding unusual files to every script. Each finding came with a command that reproduces it. Every finding below has a regression test in `evals/test_regressions.py` (48 tests as of 1.6.1). Each test was checked by reverting its fix in a copy of the repo and confirming the test then fails (16 reverted fixes, all caught). The 6 safe-zone tests added in 1.5.0 were checked by reverting `safe_zone_check.py` to 1.4.1 (5 fail; the "rail miss above" test passes on the old values and fails if the rail is made full height, which is what it guards). The 2 tests added in 1.5.1 (TikTok rail 300 px wide, Meta lower-right rail) were each checked by reverting the value (TikTok rail back to 180 px, Meta rail removed); each time exactly that test failed and the other 38 passed. The warning-text test was updated for the new official-source line.
 
 The 5 tests added in 1.6.0 (anchor bottom at 4 lines, bottom at 1 caption line, taller anchor rail, `--caption-lines` refused for another platform, `--list` shows `tiktok-anchor`) were each checked by reverting the value or the check (bottom 1014 to 800, 1-line bottom 812 to 1014, rail height 1520 to 1080 px, platform check disabled, key renamed); each time the matching test failed and the other 43 passed, except the rename, which failed every test that uses the platform.
 

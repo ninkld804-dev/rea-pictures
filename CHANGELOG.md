@@ -1,6 +1,20 @@
 # Changelog
 
-Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0, 1.5.1 and 1.6.0 on 2026-11-29. Newest first.
+Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0, 1.5.1 and 1.6.0 on 2026-11-29; 1.6.1 on 2026-11-30. Newest first.
+
+## 1.6.1: write creator intent as a likely reason, not a fact
+
+Why: a Reddit commenter pointed out that the report says "why the creator picked these colours", but intent can't be seen in an image. The report should say what the visual likely does, not claim to know what the creator meant.
+
+Changes
+- Report heading "Why this tone" is now "Why this tone (likely reasons)" in the template, the example report and the section list in SKILL.md. `check_report.py` still accepts the old heading, so older reports pass.
+- SKILL.md: the Goal line now says "the likely reasons behind those choices", and a new rule says creator intent is never visible in the image, so write it as a likely reason, tag it [H] or [R], and never state it as fact.
+- `references/lenses.md`: the same reminder in lens C (color and tone) and lens E (psychology and audience).
+- `check_report.py` now fails a sentence that states intent as fact ("the designer chose ...", "was chosen to ...") when it has no hedge word (likely, probably, may, might, perhaps, suggests, seems, appears) and no evidence tag.
+- Version 1.6.1 in the manifests, SKILL.md metadata and the README badge.
+
+Tests
+- 4 new regression tests: an unhedged intent sentence is flagged; a hedged one is not; a report with the new heading passes; a report with the old heading passes. Each was checked by breaking the matching code and confirming the test fails.
 
 ## 1.6.0: tiktok-anchor safe zone from the official template
 

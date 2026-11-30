@@ -9,7 +9,7 @@ It works because the brown-sugar streaks in a close-up cup stop the scroll insta
 2. Yellow "$1.99" badge top-right, the second-largest element, with a specific number. [O][H]
 3. A hand holding the cup enters from the left edge, so it feels real, not stock. [O][H]
 
-## 3. Why this tone
+## 3. Why this tone (likely reasons)
 - Palette: dark brown #5A3A22 (35%) · cream #F1E4D0 (40%) · yellow #FFC928 (8%) [O] (extract_palette.py)
 - Mood: warm · sweet · ready to drink [O]
 - Warm, saturated tones are the convention for drinks and desserts and trigger appetite; yellow is the only accent, so the eye goes to the price. [H] category convention; [O] single accent

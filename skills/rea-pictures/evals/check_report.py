@@ -13,6 +13,9 @@ Checks:
   3. Every line containing [R] also has a citation: authors and year, a DOI,
      an arXiv id or a URL.
   4. The scroll-stop score (section 5) is an integer 0-5.
+  5. No sentence states creator intent as fact ("the designer chose ...",
+     "was chosen to ...") without a hedge word (likely, probably, may ...)
+     or an evidence tag in the same sentence.
 Exit code 0 if all pass, 1 otherwise.
 """
 import argparse
@@ -42,6 +45,10 @@ TAG = re.compile(r"\[(?:R|P|H|O)(?:[:,][^\]]*)?\]")  # [O] or [O: script name]
 R_TAG = re.compile(r"\[R(?:[:,][^\]]*)?\]")
 CITE_AUTHOR_YEAR = re.compile(
     r"[A-Z][A-Za-z'’\-]{0,30}(?:\s{1,3}(?:et al\.?|(?:&|and)\s{1,3}[A-Z][A-Za-z'’\-]{0,30}))?,?\s{0,3}\(?(?:19|20)\d{2}[a-z]?\)?")
+INTENT = re.compile(r"\b(?:creators?|designers?|brand|advertisers?)\s+(?:chose|wanted|intended|decided|meant)\b"
+                    r"|\b(?:was|were)\s+chosen\s+to\b", re.IGNORECASE)
+HEDGE = re.compile(r"\b(?:likely|probably|may|might|perhaps|suggests?|seems?|appears?)\b", re.IGNORECASE)
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?!\[)")
 SCORE_LINE = re.compile(r"scroll[\s-]*stop", re.IGNORECASE)
 
 
@@ -170,6 +177,19 @@ def check(text, mode="full"):
         if R_TAG.search(ln[:MAX_LINE]) and not is_legend and not has_citation(ln):
             errors.append(f"line {i + 1}: [R] without a citation (authors and year, DOI, arXiv id or URL) "
                           f"on the same line: {ln.strip()[:70]}")
+
+    # Creator intent stated as fact (intent is never visible in the image).
+    in_code = False
+    for i, ln in enumerate(lines):
+        if ln.strip().startswith("```"):
+            in_code = not in_code
+        if in_code:
+            continue
+        for sent in SENTENCE_SPLIT.split(ln[:MAX_LINE]):
+            if INTENT.search(sent) and not HEDGE.search(sent) and not TAG.search(sent):
+                errors.append(f"line {i + 1}: creator intent stated as fact; write it as a likely reason "
+                              f"(probably, likely, may) and tag it [H] or [R]: {sent.strip()[:70]}")
+                break
 
     # Scroll-stop score.
     if 5 in secs:
