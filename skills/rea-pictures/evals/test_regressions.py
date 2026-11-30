@@ -394,6 +394,28 @@ def test_safezone_anchor_rail_taller(tmp):
     assert "0 of 1 text boxes overlap" in so, f"infeed rail must not flag y 700, got:\n{so}"
 
 
+def test_safezone_anchor_price_ad_committed_image(tmp):
+    # The committed synthetic ad (evals/files/anchor-price-ad.png) has its price in a box at
+    # x 300-700, y 960-1060. A 4-line caption covers it; a 1-line caption and plain infeed do not.
+    img = os.path.join(os.path.dirname(os.path.abspath(__file__)), "files", "anchor-price-ad.png")
+    assert os.path.exists(img), f"missing {img}"
+    bj = os.path.join(tmp, "price.json")
+    with open(bj, "w") as f:
+        json.dump({"boxes": [{"text": "$19.99", "bbox": [300, 960, 700, 1060]}]}, f)
+
+    def run(platform, *extra):
+        rc, so, se = script("safe_zone_check.py", img, "--platform", platform, "--boxes", bj, *extra)
+        assert rc == 0, f"safe_zone_check.py failed: {se[-400:]}"
+        return so
+
+    so = run("tiktok-anchor", "--caption-lines", "4")
+    assert "1 of 1 text boxes overlap" in so and "bottom 100%" in so, f"4 caption lines must flag the price, got:\n{so}"
+    so = run("tiktok-anchor", "--caption-lines", "1")
+    assert "0 of 1 text boxes overlap" in so, f"1 caption line must not flag the price, got:\n{so}"
+    so = run("tiktok-infeed")
+    assert "0 of 1 text boxes overlap" in so, f"tiktok-infeed must not flag the price, got:\n{so}"
+
+
 def test_safezone_caption_lines_other_platform_errors(tmp):
     need("PIL")
     from PIL import Image

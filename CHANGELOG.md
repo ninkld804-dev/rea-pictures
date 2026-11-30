@@ -1,6 +1,21 @@
 # Changelog
 
-Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0, 1.5.1 and 1.6.0 on 2026-11-29; 1.6.1 on 2026-11-30. Newest first.
+Versions 1.0.0 to 1.4.1 were released on 2026-11-28; 1.5.0, 1.5.1 and 1.6.0 on 2026-11-29; 1.6.1 and 1.6.2 on 2026-11-30. Newest first.
+
+## 1.6.2: ask about TikTok anchors and caption length
+
+Why: a Reddit commenter pointed out that nothing in SKILL.md told Claude to ask whether a TikTok ad has a product or link anchor, or how many caption lines it shows. Without that, Claude could run the plain `tiktok-infeed` zone and miss text covered by a long caption. The script already handled this with `--platform tiktok-anchor --caption-lines N`.
+
+Changes
+- SKILL.md intake: for TikTok ads, ask about a product or link anchor and the number of caption lines (1 to 4).
+- SKILL.md section 2: use `--platform tiktok-anchor --caption-lines N` for an anchor or a long caption. If the caption length is unknown, run 1 and 4 and report which elements only the longer caption covers.
+- New synthetic test ad `evals/files/anchor-price-ad.png` (1080x1920) with the script that makes it, `evals/files/make_anchor_price_ad.py`. Its price box (x 300-700, y 960-1060) is covered with a 4-line caption, clear with a 1-line caption, and clear in plain `tiktok-infeed`.
+- New eval case 12 that uses the image.
+- TESTING.md says plainly that the 10-case blind eval (89% against 51%) is a development-set result, because all 10 cases were used while building the skill. A held-out set of new ads is planned for the next round. The idea came from the same Reddit thread.
+- Version 1.6.2 in the manifests, SKILL.md metadata and the README badge.
+
+Tests
+- 1 new regression test (50 in total): it runs `safe_zone_check.py` on the committed image's price box with 4 lines, 1 line and `tiktok-infeed`. Checked by reverting the 4-line zone value and, separately, the 1-line value; the test failed each time.
 
 ## 1.6.1: write creator intent as a likely reason, not a fact
 

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Full mode needs a subagent tool (Claude Code Agent/Task). Scripts need Python 3.10+, Pillow and numpy; OCR needs easyocr or tesseract with the language packs you need; saliency needs opencv-contrib-python; video needs ffmpeg. Every script is optional.
 metadata:
   author: ninkld804-dev
-  version: "1.6.1"
+  version: "1.6.2"
 ---
 
 # rea-pictures: reverse-engineer pictures
@@ -18,7 +18,7 @@ All instructions, worker briefs and worker reports are in English. Only the fina
 
 ## 0. Intake
 1. Get the input: image(s), video, or URL (fetch it first). If there is no visual at all, ask for one; never analyze an imagined picture.
-2. Context, one line each, ask only what is missing and matters: platform/placement, target market(s) and language(s), audience, goal (click, buy, follow, recall), the user's own product if adapting.
+2. Context, one line each, ask only what is missing and matters: platform/placement, target market(s) and language(s), audience, goal (click, buy, follow, recall), the user's own product if adapting. For TikTok ads, also ask whether there is a product or link anchor and how many caption lines it shows (1 to 4).
 3. Several visuals = comparison: what they share is the pattern that works.
 4. Screenshots and mockups: if the visual shows platform UI (a feed card, title bar, buttons) or a device mockup, crop to the creative itself before running the scripts, or say which measurements the UI skews. Palette, saliency and contrast on an uncropped screenshot partly measure the platform, not the ad. Run `safe_zone_check.py` on a full-frame 9:16 creative; for a phone screenshot of a vertical ad, pass `--frame x0,y0,x1,y1` with the video area (exclude the status bar, comment bar and system navigation). A screenshot already shows the real app UI, so also report by eye [O] which ad elements the visible buttons and caption actually cover, and keep app text (likes, caption, comment box) separate from the ad's own text.
 
@@ -39,6 +39,8 @@ python scripts/thumb_sim.py IMG --boxes ocr.json --sheet thumbs.png --json      
 python scripts/saliency.py IMG --boxes ocr.json --overlay saliency.png --json              # predicted attention hotspots
 python scripts/video_frames.py VIDEO --out frames/           # hook frames 0-3 s, cuts, manifest (add --force to reuse a folder)
 ```
+For TikTok with an anchor or a long caption, use `--platform tiktok-anchor --caption-lines N`. If the caption length is unknown, run it with 1 and 4 and report which elements are covered only with the longer caption.
+
 OCR is a helper, not ground truth. On real ads Tesseract missed far more text than EasyOCR (see README, Testing), both miss stylized lettering, and both confuse 0 and O in numbers ("1OOM" for "100M"). Always compare the OCR output with what you see and correct it, saying so.
 
 Platform names and current specs: [references/platform-specs.md](references/platform-specs.md). Dependencies: `scripts/requirements.txt`.

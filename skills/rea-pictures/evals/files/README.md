@@ -11,5 +11,6 @@ Put the input files referenced in `../evals.json` here. Use images and videos yo
 - `japanese-poster.png`: a poster or ad with Japanese text (or another non-English language), mock-up or rights-cleared (eval 10)
 - `short-video.mp4`: a 10-30 s vertical short-form video (eval 8)
 - `ad-with-person.png`: an ad with a clearly visible real person (a licensed stock photo is fine) (eval 9)
+- `anchor-price-ad.png`: synthetic 1080x1920 TikTok ad with a price in a box at x 300-700, y 960-1060 (eval 12); committed, regenerate with `python make_anchor_price_ad.py`
 
 Eval 3 needs no file.

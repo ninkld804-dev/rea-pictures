@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/ninkld804-dev/rea-pictures/actions/workflows/rea-checks.yml"><img src="https://github.com/ninkld804-dev/rea-pictures/actions/workflows/rea-checks.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-1.6.1-informational" alt="version 1.6.1">
+  <img src="https://img.shields.io/badge/version-1.6.2-informational" alt="version 1.6.2">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
   <a href="https://agentskills.io"><img src="https://img.shields.io/badge/format-Agent%20Skill-blueviolet" alt="Agent Skill"></a>
 </p>
