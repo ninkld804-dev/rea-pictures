@@ -14,8 +14,8 @@ Checks:
      an arXiv id or a URL.
   4. The scroll-stop score (section 5) is an integer 0-5.
   5. No sentence states creator intent as fact ("the designer chose ...",
-     "was chosen to ...") without a hedge word (likely, probably, may ...)
-     or an evidence tag in the same sentence.
+     "was chosen to ...") without a hedge word (likely, probably, may ...).
+     An evidence tag alone does not make it a guess.
 Exit code 0 if all pass, 1 otherwise.
 """
 import argparse
@@ -186,7 +186,7 @@ def check(text, mode="full"):
         if in_code:
             continue
         for sent in SENTENCE_SPLIT.split(ln[:MAX_LINE]):
-            if INTENT.search(sent) and not HEDGE.search(sent) and not TAG.search(sent):
+            if INTENT.search(sent) and not HEDGE.search(sent):
                 errors.append(f"line {i + 1}: creator intent stated as fact; write it as a likely reason "
                               f"(probably, likely, may) and tag it [H] or [R]: {sent.strip()[:70]}")
                 break

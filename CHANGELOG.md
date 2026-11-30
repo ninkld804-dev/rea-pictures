@@ -10,7 +10,8 @@ Changes
 - Report heading "Why this tone" is now "Why this tone (likely reasons)" in the template, the example report and the section list in SKILL.md. `check_report.py` still accepts the old heading, so older reports pass.
 - SKILL.md: the Goal line now says "the likely reasons behind those choices", and a new rule says creator intent is never visible in the image, so write it as a likely reason, tag it [H] or [R], and never state it as fact.
 - `references/lenses.md`: the same reminder in lens C (color and tone) and lens E (psychology and audience).
-- `check_report.py` now fails a sentence that states intent as fact ("the designer chose ...", "was chosen to ...") when it has no hedge word (likely, probably, may, might, perhaps, suggests, seems, appears) and no evidence tag.
+- `check_report.py` now fails a sentence that states intent as fact ("the designer chose ...", "was chosen to ...") when it has no hedge word (likely, probably, may, might, perhaps, suggests, seems, appears). An evidence tag alone does not exempt it: a tag says where a claim comes from, not that it is a guess.
+- 5 new regression tests (49 in total), each checked by breaking the rule it guards.
 - Version 1.6.1 in the manifests, SKILL.md metadata and the README badge.
 
 Tests

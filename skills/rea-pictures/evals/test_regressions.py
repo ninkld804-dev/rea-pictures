@@ -775,6 +775,13 @@ def test_check_report_intent_as_fact_flagged(tmp):
     assert rc == 1 and "intent stated as fact" in so, so + se
 
 
+def test_check_report_tagged_but_unhedged_intent_flagged(tmp):
+    # A tag says where the claim comes from; it does not turn a fact into a guess.
+    text = full_report(**{"3": "Why this tone (likely reasons)\n- Warm [H]\nThe designer chose red to signal a sale [H]."})
+    rc, so, se = report_errors(text, tmp)
+    assert rc == 1 and "intent stated as fact" in so, so + se
+
+
 def test_check_report_hedged_intent_passes(tmp):
     text = full_report(**{"3": "Why this tone (likely reasons)\n- The red was probably chosen to signal a sale [H]\n"
                                "The brand wanted a warm feel, which seems likely."})
