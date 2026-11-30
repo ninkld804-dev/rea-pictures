@@ -58,6 +58,18 @@ The skill won or tied every case. The biggest gaps were the video hook (6/6 vs 2
 - Ten cases is a small sample.
 - All 10 cases were used while the skill was being developed, so this is a development-set result and will look better than a fresh run. A Reddit commenter suggested a held-out set. The next round will use new ads the skill has not seen.
 
+## TikTok anchor and caption length (1.6.2)
+
+A Reddit commenter suggested this test: put the price where only a long caption covers it, then run the same ad with a 1-line and a 4-line caption. The test ad is `evals/files/anchor-price-ad.png` (synthetic, made by `make_anchor_price_ad.py`), with the price at x 300-700, y 960-1060 on 1080x1920. Three separate agents (medium tier) ran the skill in Quick mode, one per request:
+
+| Request | Safe-zone runs | Price flagged? |
+|---|---|---|
+| "product link anchor and a one-line caption" | 1 line, and 4 lines as a worst case | Not for 1 line; the report notes only a 4-line caption would cover it |
+| "product link anchor and a four-line caption" | 4 lines | Yes, listed as the first weak spot |
+| "my TikTok ad" (no caption info) | 1 and 4 lines | Reported both: covered only with 4 lines; asked about the anchor and caption length |
+
+All three corrected the OCR misread "S19.99" to "$19.99" by eye and passed `check_report.py` after one fix each. One run per request, so this shows the skill can follow the rule, not how often it does.
+
 **Six lenses against one pass.** Two cases (the YouTube feed card and the supplement post) ran in Full mode: six lens agents on the small and medium tiers, plus a coordinator report. The same cases also ran in Quick mode. Two judges compared each pair blind, in opposite orders to cancel position bias.
 
 | Case | Order 1 | Order 2 | Result |
