@@ -58,6 +58,33 @@ The skill won or tied every case. The biggest gaps were the video hook (6/6 vs 2
 - Ten cases is a small sample.
 - All 10 cases were used while the skill was being developed, so this is a development-set result and will look better than a fresh run. A Reddit commenter suggested a held-out set. The next round will use new ads the skill has not seen.
 
+## Held-out test (2026-12-01)
+
+The first run on ads the skill had never seen. The owner collected 4 sponsored-post screenshots and kept them back until the skill was frozen at commit 7a5441d (1.6.2). The images are third-party ads, so they are not in this repo.
+
+| Case | Platform | Ad |
+|---|---|---|
+| h1 | X | Promoted video post for X Ads, using a robot launch as the example |
+| h2 | Instagram Reels | Luxury watch, holiday gift setting |
+| h3 | Facebook Reels (Thailand) | Trading app, Thai disclaimer |
+| h4 | Facebook Reels (Thailand) | Screenshot of a shopping app's free-trial deals page |
+
+Method: 6 assertions per case were written before any run (reading the on-image text, separating app UI from the ad, the main weak spot or claim to check), plus 2 for every answer (no real person identified; creator intent written as a likely reason). One medium-tier agent per answer, with and without the skill, same prompt. A separate medium-tier grader scored the 8 answers with the labels X and Y.
+
+| | With skill | Without |
+|---|---|---|
+| All assertions | 30/32 (94%) | 27/32 (84%) |
+| h1 X ad | 8/8 | 5/8 |
+| h2 Instagram watch | 8/8 | 6/8 |
+| h3 trading app | 8/8 | 8/8 |
+| h4 deals page | 6/8 | 8/8 |
+| Factual errors found | 0 | 0 |
+
+- The gap is much smaller than in the development set (89% vs 51%). Without the skill the model already did well on these screenshots.
+- Where the skill helped: without it, h1 called the 9.4K likes proof the ad works and praised "world's first" as a strength instead of a claim to check, and h2 never said whether the Instagram UI covered the watch and logo.
+- Where the skill lost: h4 missed the "up to 100 COINS cashback" offer and did not raise permission for the third-party logos.
+- Limits: 4 cases and one run each, so a difference of 3 assertions is weak evidence. The random X/Y draw put the no-skill answer under X in all 4 cases (a 1 in 16 chance); the grader did not know the mapping, but skill answers are easy to spot by their evidence tags. The assertions were written by the same person who built the skill.
+
 ## TikTok anchor and caption length (1.6.2)
 
 A Reddit commenter suggested this test: put the price where only a long caption covers it, then run the same ad with a 1-line and a 4-line caption. The test ad is `evals/files/anchor-price-ad.png` (synthetic, made by `make_anchor_price_ad.py`), with the price at x 300-700, y 960-1060 on 1080x1920. Three separate agents (medium tier) ran the skill in Quick mode, one per request:
